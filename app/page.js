@@ -1,0 +1,423 @@
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import Navbar from '@/components/Navbar';
+import Hero from '@/components/Hero';
+import StepProgress from '@/components/StepProgress';
+import FileUpload from '@/components/FileUpload';
+import EmptyState from '@/components/EmptyState';
+import HowItWorks from '@/components/HowItWorks';
+import QuestionsReview from '@/components/QuestionsReview';
+import ResultsSection from '@/components/ResultsSection';
+import Footer from '@/components/Footer';
+import AboutModal from '@/components/AboutModal';
+import ApiKeyModal from '@/components/ApiKeyModal';
+import Toast from '@/components/Toast';
+import { extractTextFromPdf } from '@/lib/pdfExtractor';
+import { SAMPLE_QUESTIONS_SETS } from '@/lib/sampleQuestions';
+import { Sparkles, Loader2, AlertTriangle, ArrowRight } from 'lucide-react';
+
+export default function Home() {
+  const [step, setStep] = useState(1); // 1: Upload, 2: Review, 3: Results
+  const [file, setFile] = useState(null);
+  const [numPages, setNumPages] = useState(null);
+  const [extractedText, setExtractedText] = useState('');
+  const [questions, setQuestions] = useState([]);
+  const [answers, setAnswers] = useState([]);
+  const [answerLength, setAnswerLength] = useState('detailed');
+
+  // Loading states
+  const [isExtracting, setIsExtracting] = useState(false);
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [progressStatus, setProgressStatus] = useState('');
+
+  // Scanned PDF / Document notices
+  const [docNotice, setDocNotice] = useState(null);
+
+  // API Key management
+  const [apiKey, setApiKey] = useState('');
+  const [hasServerKey, setHasServerKey] = useState(false);
+  const [isApiKeyModalOpen, setIsApiKeyModalOpen] = useState(false);
+  const [isAboutModalOpen, setIsAboutModalOpen] = useState(false);
+
+  // Toast notifications
+  const [toast, setToast] = useState(null);
+
+  // Load saved key from localStorage and check server key status
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const savedKey = localStorage.getItem('gemini_api_key');
+      if (savedKey) {
+        setApiKey(savedKey);
+      }
+    }
+
+    // Ping check to see if server has GEMINI_API_KEY set
+    fetch('/api/verify-key', { method: 'POST', body: JSON.stringify({}) })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.configured) {
+          setHasServerKey(true);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const handleSaveApiKey = (newKey) => {
+    setApiKey(newKey);
+    if (typeof window !== 'undefined') {
+      if (newKey) {
+        localStorage.setItem('gemini_api_key', newKey);
+      } else {
+        localStorage.removeItem('gemini_api_key');
+      }
+    }
+    setToast({
+      type: 'success',
+      message: newKey ? 'Gemini API Key saved successfully' : 'API Key removed',
+    });
+  };
+
+  // Handle file selection and extract text
+  const handleFileSelect = async (uploadedFile) => {
+    setFile(uploadedFile);
+    setDocNotice(null);
+    setAnswers([]);
+    setQuestions([]);
+    setExtractedText('');
+    setNumPages(null);
+    setToast({ type: 'info', message: `Selected ${uploadedFile.name}` });
+  };
+
+  // Extract text and parse questions
+  const handleProceedToReview = async () => {
+    if (!file) return;
+
+    setIsExtracting(true);
+    setDocNotice(null);
+    setProgressStatus('Reading PDF and extracting text with PDF.js...');
+
+    try {
+      // Step A: Extract raw text from PDF
+      const { text, numPages: pages } = await extractTextFromPdf(file);
+      setExtractedText(text);
+      setNumPages(pages);
+
+      setProgressStatus('Identifying and structuring individual questions...');
+
+      // Step B: Call question extraction route
+      const res = await fetch('/api/extract-questions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          text,
+          apiKey: apiKey || undefined,
+        }),
+      });
+
+      if (!res.ok) {
+        throw new Error('Failed to parse questions from extracted text.');
+      }
+
+      const data = await res.json();
+      const extractedQuestions = data.questions || [];
+
+      if (extractedQuestions.length === 0) {
+        throw new Error('No questions could be detected in this document. You can add questions manually or try a different PDF.');
+      }
+
+      setQuestions(extractedQuestions);
+      setStep(2);
+
+      setToast({
+        type: 'success',
+        message: `Extracted ${extractedQuestions.length} question${extractedQuestions.length === 1 ? '' : 's'} from ${pages} page${pages === 1 ? '' : 's'}!`,
+      });
+    } catch (err) {
+      console.error(err);
+      const isScanned = err.isScanned || /scanned image|OCR/i.test(err.message);
+      const isEmpty = /empty/i.test(err.message);
+
+      setDocNotice({
+        message: err.message || 'Error processing PDF document.',
+        isScanned,
+        isEmpty,
+      });
+
+      setToast({
+        type: 'error',
+        message: isScanned
+          ? 'Scanned PDF detected. OCR is not supported in this version.'
+          : (err.message || 'Error processing PDF document.'),
+        duration: 5500,
+      });
+    } finally {
+      setIsExtracting(false);
+      setProgressStatus('');
+    }
+  };
+
+  // Handle Remove file
+  const handleFileRemove = () => {
+    setFile(null);
+    setNumPages(null);
+    setExtractedText('');
+    setQuestions([]);
+    setAnswers([]);
+    setDocNotice(null);
+    setStep(1);
+    setToast({ type: 'info', message: 'PDF removed.' });
+  };
+
+  // Sample questions loader
+  const handleSelectSampleQuestions = (subjectTitle) => {
+    const sample = SAMPLE_QUESTIONS_SETS.find((s) => s.title === subjectTitle);
+    if (!sample) return;
+
+    setDocNotice(null);
+    setQuestions([...sample.questions]);
+    setFile({
+      name: `${sample.title.toLowerCase().replace(/[^a-z0-9]/g, '_')}_questions.pdf`,
+      size: 45200,
+    });
+    setNumPages(2);
+    setStep(2);
+
+    setToast({
+      type: 'success',
+      message: `Loaded ${sample.questions.length} sample questions for ${sample.title}!`,
+    });
+  };
+
+  // Generate Answers using Google Gemini
+  const handleGenerateAnswers = async () => {
+    if (!questions || questions.length === 0) {
+      setToast({ type: 'error', message: 'No questions to answer.' });
+      return;
+    }
+
+    setIsGenerating(true);
+    setProgressStatus(`Generating educational answers with Google Gemini (${questions.length} questions, ${answerLength} depth)...`);
+
+    try {
+      const res = await fetch('/api/generate-answers', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          questions,
+          length: answerLength,
+          apiKey: apiKey || undefined,
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        if (data.requiresApiKey) {
+          setIsApiKeyModalOpen(true);
+        }
+        throw new Error(data.error || 'Failed to generate answers.');
+      }
+
+      setAnswers(data.answers || []);
+      setStep(3);
+
+      setToast({
+        type: 'success',
+        message: `Generated answers for ${data.answers.length} question${data.answers.length === 1 ? '' : 's'}!`,
+      });
+    } catch (err) {
+      console.error(err);
+      setToast({
+        type: 'error',
+        message: err.message || 'Error generating answers with Gemini.',
+        duration: 5000,
+      });
+    } finally {
+      setIsGenerating(false);
+      setProgressStatus('');
+    }
+  };
+
+  const canGoToStep = (targetStep) => {
+    if (targetStep === 1) return true;
+    if (targetStep === 2) return questions.length > 0;
+    if (targetStep === 3) return answers.length > 0;
+    return false;
+  };
+
+  const handleReset = () => {
+    setFile(null);
+    setNumPages(null);
+    setExtractedText('');
+    setQuestions([]);
+    setAnswers([]);
+    setDocNotice(null);
+    setStep(1);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const scrollToHowItWorks = () => {
+    const el = document.getElementById('how-it-works');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  const hasEffectiveKey = Boolean(apiKey || hasServerKey);
+
+  return (
+    <div className="min-h-screen flex flex-col bg-white text-slate-800 bg-grid-pattern relative selection:bg-purpleBrand-500 selection:text-white">
+      {/* Top Navbar */}
+      <Navbar
+        hasApiKey={hasEffectiveKey}
+        onOpenApiKeyModal={() => setIsApiKeyModalOpen(true)}
+        onOpenAbout={() => setIsAboutModalOpen(true)}
+        onNavigateHome={handleReset}
+        onNavigateHowItWorks={scrollToHowItWorks}
+      />
+
+      {/* Main Container */}
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 relative z-10">
+        {/* Hero Section */}
+        {step === 1 && (
+          <Hero
+            onScrollToUpload={() => {
+              window.scrollTo({ top: 300, behavior: 'smooth' });
+            }}
+          />
+        )}
+
+        {/* Step Indicator */}
+        <StepProgress
+          currentStep={step}
+          setStep={(s) => setStep(s)}
+          canGoToStep={canGoToStep}
+        />
+
+        {/* Loading Overlay / Progress Indicator */}
+        {(isExtracting || isGenerating) && (
+          <div className="max-w-2xl mx-auto mb-10 bg-white/95 backdrop-blur-md rounded-3xl p-8 border border-purpleBrand-100 shadow-glow-md text-center animate-slide-up">
+            <div className="w-16 h-16 mx-auto mb-4 rounded-3xl bg-gradient-to-tr from-sky-50 via-purpleBrand-50 to-indigo-50 border border-purpleBrand-200 text-purpleBrand-600 flex items-center justify-center shadow-xs">
+              <Loader2 className="w-8 h-8 animate-spin" />
+            </div>
+            <h3 className="text-xl font-extrabold text-slate-900 tracking-tight">
+              {isExtracting ? 'Analyzing Document & Extracting Questions' : 'Generating AI Answers with Google Gemini'}
+            </h3>
+            <p className="text-xs text-slate-500 mt-1.5 mb-5">{progressStatus}</p>
+
+            <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden p-0.5 border border-slate-200/60">
+              <div className="h-full bg-gradient-to-r from-sky-500 via-indigo-500 to-purpleBrand-600 rounded-full shimmer-effect w-full" />
+            </div>
+          </div>
+        )}
+
+        {/* Scanned Image / Empty PDF Notice */}
+        {docNotice && step === 1 && (
+          <div className="max-w-4xl mx-auto mb-6 p-6 rounded-3xl bg-amber-50/90 border border-amber-200 text-amber-900 shadow-sm animate-slide-up">
+            <div className="flex items-start space-x-3.5">
+              <AlertTriangle className="w-6 h-6 text-amber-600 flex-shrink-0 mt-0.5" />
+              <div className="flex-1">
+                <h4 className="text-sm font-bold text-amber-950 mb-1">
+                  {docNotice.isScanned
+                    ? 'Scanned Image PDF Detected'
+                    : 'Document Notice'}
+                </h4>
+                <p className="text-xs text-amber-800 leading-relaxed">
+                  {docNotice.message}
+                </p>
+                <div className="mt-4 flex flex-wrap items-center gap-3">
+                  <button
+                    onClick={() => handleSelectSampleQuestions('Computer Science & AI')}
+                    className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition shadow-xs"
+                  >
+                    Try Sample Questions Instead
+                  </button>
+                  <button
+                    onClick={handleFileRemove}
+                    className="px-4 py-2 rounded-xl bg-white hover:bg-amber-100/60 border border-amber-300 text-amber-900 text-xs font-semibold transition"
+                  >
+                    Upload Another PDF
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Step 1: Upload PDF */}
+        {step === 1 && (
+          <div className="space-y-8">
+            <FileUpload
+              file={file}
+              numPages={numPages}
+              onFileSelect={handleFileSelect}
+              onFileRemove={handleFileRemove}
+              isExtracting={isExtracting}
+              onProceedToReview={handleProceedToReview}
+              onSelectSampleQuestions={handleSelectSampleQuestions}
+            />
+
+            {/* Empty state preview card before uploading */}
+            {!file && (
+              <EmptyState onSelectSampleQuestions={handleSelectSampleQuestions} />
+            )}
+          </div>
+        )}
+
+        {/* Step 2: Review Extracted Questions */}
+        {step === 2 && (
+          <QuestionsReview
+            questions={questions}
+            setQuestions={setQuestions}
+            answerLength={answerLength}
+            setAnswerLength={setAnswerLength}
+            onGenerateAnswers={handleGenerateAnswers}
+            onBackToUpload={() => setStep(1)}
+            isGenerating={isGenerating}
+          />
+        )}
+
+        {/* Step 3: Results Section */}
+        {step === 3 && (
+          <ResultsSection
+            answers={answers}
+            totalQuestions={questions.length}
+            answerLength={answerLength}
+            onRegenerate={handleGenerateAnswers}
+            onReset={handleReset}
+            onShowToast={(t) => setToast(t)}
+            isGenerating={isGenerating}
+          />
+        )}
+
+        {/* How It Works Section */}
+        <HowItWorks />
+      </main>
+
+      {/* Modern SaaS Footer */}
+      <Footer
+        onOpenAbout={() => setIsAboutModalOpen(true)}
+        onNavigateHome={handleReset}
+        onNavigateHowItWorks={scrollToHowItWorks}
+      />
+
+      {/* About Platform Modal */}
+      <AboutModal
+        isOpen={isAboutModalOpen}
+        onClose={() => setIsAboutModalOpen(false)}
+      />
+
+      {/* API Key Modal */}
+      <ApiKeyModal
+        isOpen={isApiKeyModalOpen}
+        onClose={() => setIsApiKeyModalOpen(false)}
+        apiKey={apiKey}
+        onSaveKey={handleSaveApiKey}
+      />
+
+      {/* Global Toast */}
+      <Toast toast={toast} onClose={() => setToast(null)} />
+    </div>
+  );
+}
