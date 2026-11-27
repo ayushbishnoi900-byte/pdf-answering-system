@@ -2,9 +2,9 @@ import './globals.css';
 import 'katex/dist/katex.min.css';
 
 export const metadata = {
-  title: 'AI PDF Question Answering System',
-  description: 'Upload any PDF containing questions and generate accurate, structured AI answers automatically with Google Gemini.',
-  keywords: ['PDF', 'Question Answering', 'AI', 'Google Gemini', 'Next.js', 'Study Tool', 'Exam Prep'],
+  title: 'SolveSphere - AI PDF Question Answering & Educational Solutions',
+  description: 'SolveSphere: Upload any PDF question paper, assignment, or math exam and generate accurate, structured AI solutions in seconds.',
+  keywords: ['SolveSphere', 'PDF', 'Question Answering', 'AI', 'Google Gemini', 'Math Problem Solver', 'Study Tool', 'Exam Prep'],
 };
 
 export default function RootLayout({ children }) {

@@ -38,7 +38,7 @@ export default function HowItWorks() {
           Seamless Workflow
         </span>
         <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-          How PDF AI Works
+          How SolveSphere Works
         </h2>
         <p className="text-sm text-slate-500 mt-2">
           Three simple steps from an uploaded PDF to thoroughly answered questions.

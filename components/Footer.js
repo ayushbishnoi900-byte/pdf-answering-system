@@ -15,16 +15,16 @@ export default function Footer({ onOpenAbout, onNavigateHowItWorks, onNavigateHo
                 <FileText className="w-4 h-4" />
               </div>
               <span className="font-extrabold text-lg text-slate-900 dark:text-white tracking-tight">
-                PDF <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-500 to-purple-600">AI</span>
+                Solve<span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-500 to-purple-600">Sphere</span>
               </span>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm leading-relaxed">
-              AI-driven question extraction and structured answering system. Turn assignments, questionnaires, and exam papers into thorough, accurate answers in seconds.
+              Autonomous question extraction, step-by-step problem solving, and mathematical computation platform.
             </p>
             <div className="flex items-center space-x-2 pt-1 text-[11px] text-slate-400 dark:text-slate-500">
               <span>Powered by Google Gemini Models</span>
               <span>•</span>
-              <span>PDF.js Engine</span>
+              <span>Math.js Engine</span>
             </div>
           </div>
 
@@ -64,7 +64,7 @@ export default function Footer({ onOpenAbout, onNavigateHowItWorks, onNavigateHo
 
         {/* Bottom copyright line */}
         <div className="pt-8 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400 dark:text-slate-500">
-          <p>© {new Date().getFullYear()} PDF AI System. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} SolveSphere. All rights reserved.</p>
           <div className="flex items-center space-x-4">
             <span className="text-slate-400 dark:text-slate-500">Built with modern AI SaaS standards</span>
             <span>•</span>

@@ -1,6 +1,6 @@
-# AI PDF Question Answering System (PDF AI)
+# SolveSphere - AI PDF Question Answering & Mathematical Problem-Solving Platform
 
-An AI SaaS web application that enables users to upload PDF question papers, automatically extracts individual questions, and generates clear, accurate, and detailed answers powered by Google Gemini.
+An AI SaaS web application that enables users to upload PDF question papers, automatically extracts individual questions, and generates clear, accurate, and detailed answers powered by Google Gemini and symbolic computation with Math.js.
 
 Designed with a modern AI SaaS interface featuring a white canvas, light-blue and purple accents, rounded cards, and smooth micro-interactions.
 
@@ -8,7 +8,7 @@ Designed with a modern AI SaaS interface featuring a white canvas, light-blue an
 
 ## 📌 Project Overview
 
-**PDF AI** solves the manual friction of copying and pasting questions from exam papers, assignments, and questionnaires. Using **PDF.js** for client-side and server-side text extraction paired with an **academic AI prompt engine** on **Google Gemini**, the application accurately parses question boundaries, offers customizable answer depths (Short, Medium, Detailed), and provides one-click export to clipboard and text files.
+**SolveSphere** solves the manual friction of copying and pasting questions from exam papers, assignments, and questionnaires. Using **PDF.js** for client-side and server-side text extraction paired with an **academic AI prompt engine** on **Google Gemini**, the application accurately parses question boundaries, offers customizable answer depths (Short, Medium, Detailed), and provides one-click export to clipboard and text files.
 
 ---
 
@@ -125,7 +125,7 @@ npm run start
 
 ```
 +-------------------------------------------------------------------------+
-|  [PDF AI]   Home   How It Works   About             [Gemini Connected]  |
+|  [SolveSphere]  Home   How It Works   About         [Gemini Connected]  |
 |                                                                         |
 |                Your PDF Questions, Answered by AI.                      |
 |      Upload your question paper and let AI generate detailed answers.   |

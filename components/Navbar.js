@@ -45,7 +45,7 @@ export default function Navbar({
     <header className="sticky top-0 z-40 bg-white/80 dark:bg-slate-950/80 backdrop-blur-md border-b border-slate-100 dark:border-slate-800/80 shadow-xs transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-18 py-3.5">
-          {/* Logo: PDF AI */}
+          {/* Logo: SolveSphere */}
           <div
             onClick={onNavigateHome}
             className="flex items-center space-x-3 cursor-pointer group"
@@ -56,7 +56,7 @@ export default function Navbar({
             <div>
               <div className="flex items-center space-x-2">
                 <span className="font-extrabold text-xl tracking-tight text-slate-900 dark:text-white group-hover:text-indigo-600 transition-colors">
-                  PDF <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-500 to-purple-600">AI</span>
+                  Solve<span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-500 to-purple-600">Sphere</span>
                 </span>
                 <span className="inline-flex items-center px-2 py-0.5 text-[10px] font-bold rounded-full bg-gradient-to-r from-sky-50 to-purple-50 dark:from-slate-800 dark:to-purpleBrand-950/60 text-purpleBrand-700 dark:text-purpleBrand-300 border border-purpleBrand-200/60 dark:border-purpleBrand-700/60 shadow-xs">
                   <Sparkles className="w-2.5 h-2.5 mr-1 text-purple-500" />

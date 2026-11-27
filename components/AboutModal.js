@@ -21,13 +21,13 @@ export default function AboutModal({ isOpen, onClose }) {
             <Sparkles className="w-6 h-6" />
           </div>
           <div>
-            <h3 className="text-xl font-extrabold text-slate-900 dark:text-white">About PDF AI</h3>
+            <h3 className="text-xl font-extrabold text-slate-900 dark:text-white">About SolveSphere</h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">Autonomous Question Extraction &amp; AI Solving Platform</p>
           </div>
         </div>
 
         <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
-          <strong>PDF AI</strong> is a modern AI SaaS application designed for students, educators, and professionals. It eliminates manual question typing by extracting questions directly from PDF documents using PDF.js and generating comprehensive, structured answers in seconds with Google Gemini.
+          <strong>SolveSphere</strong> is a modern AI platform designed for students, educators, and professionals. It eliminates manual question typing by extracting questions directly from PDF documents using spatial coordinate analysis and generating comprehensive, structured solutions in seconds with Google Gemini and Math.js.
         </p>
 
         {/* Core Architecture highlights */}

@@ -67,7 +67,7 @@ export async function POST(req) {
     // Process questions in manageable batches of 5
     const BATCH_SIZE = 5;
     const allResults = [];
-    let modelUsedOverall = 'gemini-3.5-flash';
+    let modelUsedOverall = 'gemini-2.0-flash';
 
     for (let i = 0; i < validatedQuestions.length; i += BATCH_SIZE) {
       const chunk = validatedQuestions.slice(i, i + BATCH_SIZE);

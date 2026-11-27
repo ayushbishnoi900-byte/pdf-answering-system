@@ -43,7 +43,7 @@ export default function ResultsSection({
   totalQuestions,
   answerLength,
   subject,
-  documentTitle = 'AI PDF Question Answering System',
+  documentTitle = 'SolveSphere - Academic Question Solutions',
   onRegenerate,
   onRegenerateSingle,
   onUpdateAnswer,
@@ -158,7 +158,7 @@ export default function ResultsSection({
 
     const content =
       `===================================================\n` +
-      `AI PDF QUESTION ANSWERING SYSTEM (PDF AI)\n` +
+      `SOLVESPHERE - ACADEMIC QUESTION SOLUTIONS\n` +
       `Subject: ${subject || 'General Academic'}\n` +
       `Date: ${new Date().toLocaleString()}\n` +
       `Answer Depth: ${answerLength.toUpperCase()}\n` +
