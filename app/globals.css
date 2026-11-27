@@ -9,7 +9,7 @@
 
 .dark {
   --foreground-rgb: 241, 245, 249;
-  --background: #090d16;
+  --background: #080d19;
 }
 
 body {
@@ -122,4 +122,65 @@ body {
 .dark .katex .mclose,
 .dark .katex .mpunct {
   color: inherit;
+}
+
+/* Dark mode typography and markdown body overrides */
+.dark .markdown-body {
+  color: #cbd5e1;
+}
+.dark .markdown-body h1,
+.dark .markdown-body h2,
+.dark .markdown-body h3,
+.dark .markdown-body h4,
+.dark .markdown-body h5,
+.dark .markdown-body h6 {
+  color: #f8fafc;
+}
+.dark .markdown-body p,
+.dark .markdown-body li {
+  color: #cbd5e1;
+}
+.dark .markdown-body strong {
+  color: #f8fafc;
+}
+.dark .markdown-body em {
+  color: #e2e8f0;
+}
+.dark .markdown-body a {
+  color: #60a5fa;
+}
+.dark .markdown-body a:hover {
+  color: #93c5fd;
+}
+.dark .markdown-body blockquote {
+  color: #cbd5e1;
+  background-color: rgba(23, 35, 56, 0.7);
+  border-left-color: #a855f7;
+}
+.dark .markdown-body table {
+  background-color: #10192b;
+  border-color: #293750;
+}
+.dark .markdown-body th {
+  color: #f8fafc;
+  background-color: #172338;
+  border-color: #293750;
+}
+.dark .markdown-body td {
+  color: #cbd5e1;
+  border-color: #293750;
+}
+.dark .markdown-body tr:hover {
+  background-color: rgba(23, 35, 56, 0.6);
+}
+.dark .markdown-body tr:nth-child(even) {
+  background-color: rgba(17, 28, 48, 0.4);
+}
+.dark .markdown-body hr {
+  border-color: #293750;
+}
+.dark .markdown-body code:not(pre code) {
+  color: #c084fc;
+  background-color: #111c30;
+  border-color: #293750;
 }

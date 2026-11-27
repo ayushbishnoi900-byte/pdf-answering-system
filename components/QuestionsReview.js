@@ -229,13 +229,13 @@ export default function QuestionsReview({
                   <FileCheck2 className="w-5 h-5" />
                 </span>
                 <div>
-                  <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white flex items-center space-x-2">
+                  <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-[#F8FAFC] flex items-center space-x-2">
                     <span>Review &amp; Confirm Extraction</span>
-                    <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-purpleBrand-50 dark:bg-purpleBrand-950/60 text-purpleBrand-700 dark:text-purpleBrand-300 border border-purpleBrand-200 dark:border-purpleBrand-800">
+                    <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-purpleBrand-50 dark:bg-purpleBrand-950/60 text-purpleBrand-700 dark:text-[#C084FC] border border-purpleBrand-200 dark:border-purpleBrand-800">
                       {questions.length} Main Questions
                     </span>
                   </h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  <p className="text-xs text-slate-500 dark:text-[#94A3B8] mt-0.5">
                     Sections, headings &amp; metadata are separated. Confirm questions before generating AI solutions.
                   </p>
                 </div>
@@ -245,7 +245,7 @@ export default function QuestionsReview({
               {file && !showPdfViewer && (
                 <button
                   onClick={() => setShowPdfViewer(true)}
-                  className="px-3 py-1.5 rounded-xl bg-purpleBrand-50 dark:bg-purpleBrand-950/60 text-purpleBrand-700 dark:text-purpleBrand-300 border border-purpleBrand-200 dark:border-purpleBrand-800 text-xs font-semibold flex items-center space-x-1.5 hover:bg-purpleBrand-100 transition"
+                  className="px-3 py-1.5 rounded-xl bg-purpleBrand-50 dark:bg-[#172338] text-purpleBrand-700 dark:text-[#C084FC] border border-purpleBrand-200 dark:border-[#293750] text-xs font-semibold flex items-center space-x-1.5 hover:bg-purpleBrand-100 dark:hover:bg-[#1F2E49] transition"
                 >
                   <Eye className="w-3.5 h-3.5" />
                   <span>Show PDF Viewer</span>
@@ -254,21 +254,21 @@ export default function QuestionsReview({
             </div>
 
             {/* DOCUMENT INFORMATION (Separated from Questions) */}
-            <div className="bg-slate-50 dark:bg-slate-950/60 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-3">
-              <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-slate-800 pb-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center space-x-1.5">
-                  <Bookmark className="w-3.5 h-3.5 text-purpleBrand-500" />
+            <div className="bg-slate-50 dark:bg-[#111C30] rounded-2xl p-4 border border-slate-200 dark:border-[#293750] space-y-3">
+              <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-[#293750] pb-2">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-[#F8FAFC] flex items-center space-x-1.5">
+                  <Bookmark className="w-3.5 h-3.5 text-purpleBrand-500 dark:text-[#C084FC]" />
                   <span>Document Information</span>
                 </span>
-                <span className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800">
+                <span className="text-[10px] font-semibold text-emerald-600 dark:text-[#34D399] bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800">
                   Non-Question Metadata
                 </span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
                 {/* Document Title */}
-                <div className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
+                <div className="p-2.5 rounded-xl bg-white dark:bg-[#172338] border border-slate-200 dark:border-[#293750]">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-[#94A3B8] block mb-0.5">
                     Title
                   </span>
                   <input
@@ -276,36 +276,36 @@ export default function QuestionsReview({
                     value={documentTitle || ''}
                     onChange={(e) => setDocumentTitle?.(e.target.value)}
                     placeholder="Document Title"
-                    className="w-full font-bold text-slate-800 dark:text-slate-100 bg-transparent border-none focus:outline-none p-0 text-xs truncate"
+                    className="w-full font-bold text-slate-800 dark:text-[#F1F5F9] bg-transparent border-none focus:outline-none p-0 text-xs truncate"
                   />
                 </div>
 
                 {/* Subject */}
-                <div className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
+                <div className="p-2.5 rounded-xl bg-white dark:bg-[#172338] border border-slate-200 dark:border-[#293750]">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-[#94A3B8] block mb-0.5">
                     Subject
                   </span>
-                  <span className="font-bold text-slate-800 dark:text-slate-100 truncate block">
+                  <span className="font-bold text-slate-800 dark:text-[#F1F5F9] truncate block">
                     {documentMetadata?.subject || subject || 'Discrete Mathematics'}
                   </span>
                 </div>
 
                 {/* Assignment / Exam Info */}
-                <div className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
+                <div className="p-2.5 rounded-xl bg-white dark:bg-[#172338] border border-slate-200 dark:border-[#293750]">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-[#94A3B8] block mb-0.5">
                     Assignment / Exam
                   </span>
-                  <span className="font-bold text-slate-800 dark:text-slate-100 truncate block">
+                  <span className="font-bold text-slate-800 dark:text-[#F1F5F9] truncate block">
                     {documentMetadata?.assignmentInfo || 'Assignment-1'}
                   </span>
                 </div>
 
                 {/* Total Marks */}
-                <div className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
+                <div className="p-2.5 rounded-xl bg-white dark:bg-[#172338] border border-slate-200 dark:border-[#293750]">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-[#94A3B8] block mb-0.5">
                     Total Marks
                   </span>
-                  <span className="font-bold text-purpleBrand-600 dark:text-purpleBrand-400 block">
+                  <span className="font-bold text-purpleBrand-600 dark:text-[#C084FC] block">
                     {documentMetadata?.totalMarks ? `${documentMetadata.totalMarks} Marks` : '64 Marks'}
                   </span>
                 </div>
@@ -552,11 +552,11 @@ export default function QuestionsReview({
           {/* DETECTED QUESTIONS LIST */}
           <div className="space-y-3">
             <div className="flex items-center justify-between px-1">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center space-x-1.5">
-                <ListOrdered className="w-3.5 h-3.5 text-purpleBrand-500" />
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-[#94A3B8] flex items-center space-x-1.5">
+                <ListOrdered className="w-3.5 h-3.5 text-purpleBrand-500 dark:text-[#C084FC]" />
                 <span>Detected Questions ({questions.length})</span>
               </span>
-              <span className="text-[11px] text-slate-400">
+              <span className="text-[11px] text-slate-400 dark:text-[#94A3B8]">
                 Only these questions receive AI answers
               </span>
             </div>
@@ -572,42 +572,42 @@ export default function QuestionsReview({
               return (
                 <div
                   key={idx}
-                  className="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-100 dark:border-slate-800 hover:border-purpleBrand-300 dark:hover:border-purpleBrand-700 transition shadow-xs group"
+                  className="bg-white dark:bg-[#10192B] rounded-2xl p-4 sm:p-5 border border-slate-100 dark:border-[#293750] hover:border-purpleBrand-300 dark:hover:border-purpleBrand-700 transition shadow-xs group"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-start space-x-3 flex-1 min-w-0">
-                      <span className="w-9 h-9 rounded-xl bg-gradient-to-tr from-sky-50 to-purpleBrand-50 dark:from-slate-800 dark:to-purpleBrand-950/80 border border-purpleBrand-200 dark:border-purpleBrand-800 text-purpleBrand-700 dark:text-purpleBrand-300 font-extrabold text-xs flex items-center justify-center flex-shrink-0 mt-0.5 shadow-xs">
+                      <span className="w-9 h-9 rounded-xl bg-gradient-to-tr from-sky-50 to-purpleBrand-50 dark:from-[#172338] dark:to-purpleBrand-950/80 border border-purpleBrand-200 dark:border-[#293750] text-purpleBrand-700 dark:text-[#C084FC] font-extrabold text-xs flex items-center justify-center flex-shrink-0 mt-0.5 shadow-xs">
                         {qNum}
                       </span>
 
                       {isEditing ? (
                         <div className="flex-1 space-y-2">
                           <div className="flex items-center space-x-2">
-                            <label className="text-[11px] font-bold text-slate-500">Q#:</label>
+                            <label className="text-[11px] font-bold text-slate-500 dark:text-[#94A3B8]">Q#:</label>
                             <input
                               type="text"
                               value={editNumber}
                               onChange={(e) => setEditNumber(e.target.value)}
-                              className="w-16 px-2 py-1 rounded-lg text-xs font-bold border border-purpleBrand-300 dark:bg-slate-800 dark:text-white"
+                              className="w-16 px-2 py-1 rounded-lg text-xs font-bold border border-purpleBrand-300 dark:border-[#293750] dark:bg-[#172338] text-slate-800 dark:text-[#F1F5F9]"
                             />
                           </div>
                           <textarea
                             value={editText}
                             onChange={(e) => setEditText(e.target.value)}
                             rows={3}
-                            className="w-full text-xs sm:text-sm p-3 rounded-xl border border-purpleBrand-400 focus:outline-none focus:ring-2 focus:ring-purpleBrand-500/20 text-slate-800 dark:text-white bg-slate-50 dark:bg-slate-800"
+                            className="w-full text-xs sm:text-sm p-3 rounded-xl border border-purpleBrand-400 dark:border-[#293750] focus:outline-none focus:ring-2 focus:ring-purpleBrand-500/20 text-slate-800 dark:text-[#F1F5F9] bg-slate-50 dark:bg-[#111C30]"
                           />
                           <div className="flex items-center space-x-2">
                             <button
                               onClick={() => saveEdit(idx)}
-                              className="px-3 py-1.5 rounded-xl bg-purpleBrand-600 text-white text-xs font-bold flex items-center space-x-1"
+                              className="px-3 py-1.5 rounded-xl bg-purpleBrand-600 hover:bg-purpleBrand-700 text-white text-xs font-bold flex items-center space-x-1"
                             >
                               <Check className="w-3.5 h-3.5" />
                               <span>Save Edit</span>
                             </button>
                             <button
                               onClick={cancelEdit}
-                              className="px-3 py-1.5 rounded-xl text-slate-500 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800"
+                              className="px-3 py-1.5 rounded-xl text-slate-500 dark:text-[#CBD5E1] text-xs font-semibold hover:bg-slate-100 dark:hover:bg-[#172338]"
                             >
                               Cancel
                             </button>
@@ -617,37 +617,37 @@ export default function QuestionsReview({
                         <div className="flex-1 min-w-0">
                           <div className="flex flex-wrap items-center gap-1.5 mb-1.5">
                             {sectionName && (
-                              <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-purpleBrand-50 dark:bg-purpleBrand-950/60 text-purpleBrand-700 dark:text-purpleBrand-300 border border-purpleBrand-200 dark:border-purpleBrand-800">
+                              <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-purpleBrand-50 dark:bg-purpleBrand-950/60 text-purpleBrand-700 dark:text-[#C084FC] border border-purpleBrand-200 dark:border-purpleBrand-800">
                                 {sectionName}
                               </span>
                             )}
                             <button
                               type="button"
                               onClick={() => handleJumpToPdfPage(sourcePage)}
-                              className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 hover:bg-sky-100 transition flex items-center space-x-1"
+                              className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-[#60A5FA] border border-sky-200 dark:border-sky-800 hover:bg-sky-100 dark:hover:bg-[#1E2D4A] transition flex items-center space-x-1"
                               title="Click to view this page in the PDF Viewer"
                             >
                               <FileText className="w-2.5 h-2.5" />
                               <span>Page {sourcePage}</span>
                             </button>
                             {item.category && (
-                              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-slate-100 dark:bg-[#172338] text-slate-600 dark:text-[#CBD5E1] border border-transparent dark:border-[#293750]">
                                 {item.category}
                               </span>
                             )}
                           </div>
 
-                          <p className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 leading-relaxed whitespace-pre-line">
+                          <p className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-[#F1F5F9] leading-relaxed whitespace-pre-line">
                             {qText}
                           </p>
 
                           {/* Subquestions Preview Pill list if present (e.g. C2) */}
                           {subparts.length > 0 && (
-                            <div className="mt-2.5 p-2 rounded-xl bg-slate-50 dark:bg-slate-950/50 border border-slate-200/70 dark:border-slate-800 space-y-1">
-                              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                            <div className="mt-2.5 p-2 rounded-xl bg-slate-50 dark:bg-[#111C30] border border-slate-200/70 dark:border-[#293750] space-y-1">
+                              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-[#94A3B8] block">
                                 Subquestions ({subparts.length}):
                               </span>
-                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 text-[11px] text-slate-600 dark:text-slate-300 font-medium">
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 text-[11px] text-slate-600 dark:text-[#CBD5E1] font-medium">
                                 {subparts.map((sp, spIdx) => (
                                   <div key={spIdx} className="flex items-center space-x-1">
                                     <span className="font-bold text-purpleBrand-600 dark:text-purpleBrand-400">

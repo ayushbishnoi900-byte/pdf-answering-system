@@ -369,15 +369,15 @@ export default function NotesChatSection({
       {/* LEFT COLUMN: Study Materials & Document Workspace */}
       <div className="w-full lg:w-80 xl:w-96 flex-shrink-0 space-y-5">
         {/* Document Upload Card */}
-        <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm transition">
+        <div className="bg-white dark:bg-[#10192B] rounded-3xl p-5 border border-slate-200/80 dark:border-[#293750] shadow-sm transition">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center space-x-2.5">
               <div className="w-9 h-9 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
                 <BookOpen className="w-4 h-4" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">Study Materials</h3>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">Study Materials</h3>
+                <p className="text-[11px] text-slate-500 dark:text-[#94A3B8]">
                   {documents.length} document{documents.length === 1 ? '' : 's'} indexed
                 </p>
               </div>
@@ -408,12 +408,12 @@ export default function NotesChatSection({
 
           {/* Document List */}
           {documents.length === 0 ? (
-            <div className="text-center py-8 px-4 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-2xl">
-              <Upload className="w-8 h-8 mx-auto text-slate-400 dark:text-slate-600 mb-2" />
-              <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+            <div className="text-center py-8 px-4 border-2 border-dashed border-slate-200 dark:border-[#293750] rounded-2xl">
+              <Upload className="w-8 h-8 mx-auto text-slate-400 dark:text-[#94A3B8] mb-2" />
+              <p className="text-xs font-semibold text-slate-700 dark:text-[#F1F5F9]">
                 No documents uploaded yet
               </p>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 max-w-[200px] mx-auto">
+              <p className="text-[11px] text-slate-500 dark:text-[#94A3B8] mt-1 max-w-[200px] mx-auto">
                 Upload course notes, textbook chapters, or reference PDFs to start chatting.
               </p>
             </div>
@@ -422,7 +422,7 @@ export default function NotesChatSection({
               {documents.map((doc) => (
                 <div
                   key={doc.id}
-                  className="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60 group hover:border-indigo-300 dark:hover:border-indigo-700 transition"
+                  className="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-[#172338] border border-slate-200/60 dark:border-[#293750] group hover:border-indigo-300 dark:hover:border-indigo-600 transition"
                 >
                   <div
                     onClick={() => {
@@ -432,12 +432,12 @@ export default function NotesChatSection({
                     }}
                     className="flex items-center space-x-2.5 min-w-0 cursor-pointer flex-1"
                   >
-                    <FileText className="w-4 h-4 text-indigo-500 flex-shrink-0" />
+                    <FileText className="w-4 h-4 text-indigo-500 dark:text-sky-400 flex-shrink-0" />
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition">
+                      <p className="text-xs font-bold text-slate-800 dark:text-[#F1F5F9] truncate group-hover:text-indigo-600 dark:group-hover:text-sky-300 transition">
                         {doc.name}
                       </p>
-                      <p className="text-[10px] text-slate-500 dark:text-slate-400">
+                      <p className="text-[10px] text-slate-500 dark:text-[#94A3B8]">
                         {doc.numPages} pages • {doc.chunks?.length || 0} chunks
                       </p>
                     </div>
@@ -450,14 +450,14 @@ export default function NotesChatSection({
                         setJumpPage(1);
                         setIsPreviewOpen(true);
                       }}
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-200/60 dark:hover:bg-slate-700 transition"
+                      className="p-1.5 rounded-lg text-slate-400 dark:text-[#94A3B8] hover:text-indigo-600 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-[#1F2E49] transition"
                       title="Preview PDF"
                     >
                       <Eye className="w-3.5 h-3.5" />
                     </button>
                     <button
                       onClick={() => handleRemoveDoc(doc.id)}
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition"
+                      className="p-1.5 rounded-lg text-slate-400 dark:text-[#94A3B8] hover:text-rose-600 dark:hover:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition"
                       title="Remove document"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -470,10 +470,10 @@ export default function NotesChatSection({
         </div>
 
         {/* Quick Action Prompt Pills */}
-        <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+        <div className="bg-white dark:bg-[#10192B] rounded-3xl p-5 border border-slate-200/80 dark:border-[#293750] shadow-sm">
           <div className="flex items-center space-x-2 mb-3">
-            <Sparkles className="w-4 h-4 text-purpleBrand-500" />
-            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+            <Sparkles className="w-4 h-4 text-purpleBrand-500 dark:text-purple-400" />
+            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-[#F8FAFC]">
               Quick Study Actions
             </h4>
           </div>
@@ -483,18 +483,18 @@ export default function NotesChatSection({
                 key={i}
                 onClick={() => handleSendMessage(item.prompt)}
                 disabled={documents.length === 0 || isGenerating}
-                className="w-full text-left px-3 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 hover:text-indigo-600 dark:hover:text-indigo-300 border border-slate-200/60 dark:border-slate-700/60 transition flex items-center justify-between group disabled:opacity-50"
+                className="w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-700 dark:text-[#CBD5E1] bg-slate-50 dark:bg-[#172338] hover:bg-indigo-50 dark:hover:bg-[#1F2E49] hover:text-indigo-600 dark:hover:text-[#F8FAFC] border border-slate-200/60 dark:border-[#293750] transition flex items-center justify-between group disabled:opacity-50"
               >
                 <span>{item.label}</span>
-                <ChevronRight className="w-3 h-3 text-slate-400 group-hover:text-indigo-500 group-hover:translate-x-0.5 transition" />
+                <ChevronRight className="w-3.5 h-3.5 text-slate-400 dark:text-[#94A3B8] group-hover:text-indigo-500 dark:group-hover:text-sky-300 group-hover:translate-x-0.5 transition" />
               </button>
             ))}
           </div>
         </div>
 
         {/* RAG Grounding Guarantee Badge */}
-        <div className="p-4 rounded-3xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-900 dark:text-emerald-200 text-xs space-y-1.5">
-          <div className="flex items-center space-x-1.5 font-bold">
+        <div className="p-4 rounded-3xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/80 text-emerald-900 dark:text-emerald-200 text-xs space-y-1.5">
+          <div className="flex items-center space-x-1.5 font-bold text-emerald-950 dark:text-emerald-100">
             <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
             <span>Strict Document Grounding</span>
           </div>
@@ -505,21 +505,21 @@ export default function NotesChatSection({
       </div>
 
       {/* RIGHT COLUMN: Chat Conversation Stream */}
-      <div className="flex-1 w-full bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col h-[780px] overflow-hidden">
+      <div className="flex-1 w-full bg-white dark:bg-[#10192B] rounded-3xl border border-slate-200/80 dark:border-[#293750] shadow-sm flex flex-col h-[780px] overflow-hidden">
         {/* Chat Stream Header */}
-        <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-900/50 backdrop-blur-sm">
+        <div className="px-6 py-4 border-b border-slate-100 dark:border-[#293750] flex items-center justify-between bg-slate-50/50 dark:bg-[#10192B]/90 backdrop-blur-sm">
           <div className="flex items-center space-x-3">
             <div className="w-9 h-9 rounded-2xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center text-white shadow-xs">
               <Bot className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center space-x-2">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-[#F8FAFC] flex items-center space-x-2">
                 <span>SolveSphere Academic Tutor</span>
-                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">
+                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/80">
                   RAG Active
                 </span>
               </h3>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              <p className="text-[11px] text-slate-500 dark:text-[#94A3B8]">
                 {documents.length > 0
                   ? `Answering using ${documents.map((d) => d.name).join(', ')}`
                   : 'Upload PDF notes to begin asking questions'}
@@ -532,7 +532,7 @@ export default function NotesChatSection({
             <button
               onClick={handleExportTxt}
               disabled={messages.length <= 1}
-              className="p-2 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition disabled:opacity-40"
+              className="p-2 rounded-xl text-slate-500 dark:text-[#CBD5E1] hover:text-slate-800 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#172338] transition disabled:opacity-40"
               title="Export conversation as TXT"
             >
               <Download className="w-4 h-4" />
@@ -540,7 +540,7 @@ export default function NotesChatSection({
             <button
               onClick={handleExportPdf}
               disabled={messages.length <= 1}
-              className="px-3 py-1.5 rounded-xl text-xs font-semibold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 border border-indigo-200 dark:border-indigo-800 transition flex items-center space-x-1.5 disabled:opacity-40"
+              className="px-3 py-1.5 rounded-xl text-xs font-semibold text-indigo-600 dark:text-sky-300 bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 border border-indigo-200 dark:border-indigo-800 transition flex items-center space-x-1.5 disabled:opacity-40"
               title="Export formatted consultation as PDF"
             >
               <FileText className="w-3.5 h-3.5" />
@@ -549,7 +549,7 @@ export default function NotesChatSection({
             <button
               onClick={handleClearChat}
               disabled={messages.length <= 1}
-              className="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition disabled:opacity-40"
+              className="p-2 rounded-xl text-slate-400 dark:text-[#94A3B8] hover:text-rose-600 dark:hover:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition disabled:opacity-40"
               title="Clear conversation"
             >
               <RefreshCw className="w-4 h-4" />
@@ -583,7 +583,7 @@ export default function NotesChatSection({
                   className={`max-w-[85%] rounded-3xl p-5 shadow-xs ${
                     isUser
                       ? 'bg-gradient-to-br from-indigo-600 to-purpleBrand-600 text-white rounded-tr-none'
-                      : 'bg-slate-50 dark:bg-slate-800/60 text-slate-800 dark:text-slate-100 border border-slate-200/70 dark:border-slate-700/60 rounded-tl-none'
+                      : 'bg-slate-50 dark:bg-[#172338] text-slate-800 dark:text-[#F1F5F9] border border-slate-200/70 dark:border-[#293750] rounded-tl-none'
                   }`}
                 >
                   {/* Content */}
@@ -599,9 +599,9 @@ export default function NotesChatSection({
 
                   {/* Document Source Attribution Badges */}
                   {!isUser && Array.isArray(msg.sources) && msg.sources.length > 0 && (
-                    <div className="mt-4 pt-3 border-t border-slate-200 dark:border-slate-700/80">
-                      <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2 flex items-center">
-                        <BookOpen className="w-3 h-3 mr-1 text-indigo-500" />
+                    <div className="mt-4 pt-3 border-t border-slate-200 dark:border-[#293750]">
+                      <p className="text-[11px] font-bold text-slate-500 dark:text-[#CBD5E1] uppercase tracking-wider mb-2 flex items-center">
+                        <BookOpen className="w-3 h-3 mr-1 text-indigo-500 dark:text-sky-400" />
                         Verified Sources in Uploaded Notes:
                       </p>
                       <div className="flex flex-wrap gap-2">
@@ -609,13 +609,13 @@ export default function NotesChatSection({
                           <button
                             key={sIdx}
                             onClick={() => handleOpenSourceInPdf(src.docName, src.pageNum)}
-                            className="inline-flex items-center px-2.5 py-1 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-800 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950 hover:border-indigo-400 transition shadow-xs group"
+                            className="inline-flex items-center px-2.5 py-1 rounded-xl text-xs font-semibold bg-white dark:bg-[#10192B] border border-indigo-200 dark:border-[#293750] text-indigo-600 dark:text-[#60A5FA] hover:bg-indigo-50 dark:hover:bg-[#1E2D4A] hover:border-indigo-400 dark:hover:border-[#60A5FA] hover:dark:text-white transition shadow-xs group"
                             title={`Jump to Page ${src.pageNum} in ${src.docName}`}
                           >
                             <span className="truncate max-w-[160px]">{src.docName}</span>
                             <span className="mx-1 opacity-40">•</span>
                             <span>Page {src.pageNum}</span>
-                            <ExternalLink className="w-3 h-3 ml-1 text-indigo-400 group-hover:text-indigo-600" />
+                            <ExternalLink className="w-3 h-3 ml-1 text-indigo-400 dark:text-[#60A5FA] group-hover:text-indigo-600 dark:group-hover:text-white" />
                           </button>
                         ))}
                       </div>
@@ -624,9 +624,9 @@ export default function NotesChatSection({
 
                   {/* Follow-up Questions Suggestions */}
                   {!isUser && Array.isArray(msg.followUpQuestions) && msg.followUpQuestions.length > 0 && (
-                    <div className="mt-3.5 pt-3 border-t border-slate-200/60 dark:border-slate-700/60">
-                      <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2 flex items-center">
-                        <Sparkles className="w-2.5 h-2.5 mr-1 text-purpleBrand-500" />
+                    <div className="mt-3.5 pt-3 border-t border-slate-200/60 dark:border-[#293750]">
+                      <p className="text-[10px] font-bold text-slate-400 dark:text-[#CBD5E1] uppercase tracking-wider mb-2 flex items-center">
+                        <Sparkles className="w-2.5 h-2.5 mr-1 text-purpleBrand-500 dark:text-purple-400" />
                         Suggested Next Questions:
                       </p>
                       <div className="flex flex-wrap gap-1.5">
@@ -634,7 +634,7 @@ export default function NotesChatSection({
                           <button
                             key={qIdx}
                             onClick={() => handleSendMessage(q)}
-                            className="text-left px-2.5 py-1 rounded-lg text-xs bg-purpleBrand-50 dark:bg-purpleBrand-950/40 text-purpleBrand-700 dark:text-purpleBrand-300 hover:bg-purpleBrand-100 dark:hover:bg-purpleBrand-900/60 border border-purpleBrand-200/60 dark:border-purpleBrand-800/60 transition"
+                            className="text-left px-2.5 py-1 rounded-lg text-xs bg-purpleBrand-50 dark:bg-purple-950/70 text-purpleBrand-700 dark:text-[#C084FC] hover:bg-purpleBrand-100 dark:hover:bg-purple-900/60 hover:dark:text-[#F8FAFC] border border-purpleBrand-200/60 dark:border-purple-800/80 transition"
                           >
                             {q}
                           </button>
@@ -644,20 +644,20 @@ export default function NotesChatSection({
                   )}
 
                   {/* Message Footer: Timestamp & Copy Button */}
-                  <div className="mt-2.5 flex items-center justify-between text-[10px] opacity-60">
+                  <div className="mt-2.5 flex items-center justify-between text-[10px] text-slate-400 dark:text-[#94A3B8]">
                     <span>
                       {msg.timestamp ? new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
                     </span>
                     {!isUser && (
                       <button
                         onClick={() => handleCopyMessage(msg.content, index)}
-                        className="flex items-center space-x-1 hover:opacity-100 transition p-1"
+                        className="flex items-center space-x-1 text-slate-400 dark:text-[#94A3B8] hover:text-slate-700 dark:hover:text-[#F1F5F9] transition p-1"
                         title="Copy answer"
                       >
                         {copiedIndex === index ? (
                           <>
-                            <Check className="w-3 h-3 text-emerald-500" />
-                            <span>Copied</span>
+                            <Check className="w-3 h-3 text-emerald-500 dark:text-[#34D399]" />
+                            <span className="text-emerald-600 dark:text-[#34D399]">Copied</span>
                           </>
                         ) : (
                           <>
@@ -679,8 +679,8 @@ export default function NotesChatSection({
               <div className="w-8 h-8 rounded-2xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center text-white shadow-xs">
                 <Bot className="w-4 h-4 animate-pulse" />
               </div>
-              <div className="rounded-3xl p-4 bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60 rounded-tl-none flex items-center space-x-3 text-xs text-slate-500 dark:text-slate-400">
-                <Loader2 className="w-4 h-4 animate-spin text-indigo-600 dark:text-indigo-400" />
+              <div className="rounded-3xl p-4 bg-slate-50 dark:bg-[#172338] border border-slate-200/70 dark:border-[#293750] rounded-tl-none flex items-center space-x-3 text-xs text-slate-500 dark:text-[#CBD5E1]">
+                <Loader2 className="w-4 h-4 animate-spin text-indigo-600 dark:text-sky-400" />
                 <span>Searching your notes & synthesizing educational answer...</span>
               </div>
             </div>
@@ -690,8 +690,8 @@ export default function NotesChatSection({
         </div>
 
         {/* Chat Input Bar */}
-        <div className="p-4 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900">
-          <div className="relative rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/20 transition flex items-end p-2.5">
+        <div className="p-4 border-t border-slate-100 dark:border-[#293750] bg-white dark:bg-[#10192B]">
+          <div className="relative rounded-2xl bg-slate-50 dark:bg-[#111C30] border border-slate-200 dark:border-[#293750] focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/20 transition flex items-end p-2.5">
             <textarea
               ref={textareaRef}
               rows={1}
@@ -704,7 +704,7 @@ export default function NotesChatSection({
                   : 'Ask anything about your notes (Press Enter to send, Shift+Enter for new line)...'
               }
               disabled={documents.length === 0 || isGenerating}
-              className="flex-1 bg-transparent border-0 resize-none text-sm text-slate-800 dark:text-slate-100 focus:outline-none max-h-36 px-2 py-1 placeholder:text-slate-400"
+              className="flex-1 bg-transparent border-0 resize-none text-sm text-slate-800 dark:text-[#F1F5F9] focus:outline-none max-h-36 px-2 py-1 placeholder:text-slate-400 dark:placeholder:text-[#94A3B8]"
             />
             <button
               onClick={() => handleSendMessage()}
@@ -719,7 +719,7 @@ export default function NotesChatSection({
               )}
             </button>
           </div>
-          <div className="mt-2 flex items-center justify-between text-[11px] text-slate-400 dark:text-slate-500 px-1">
+          <div className="mt-2 flex items-center justify-between text-[11px] text-slate-400 dark:text-[#94A3B8] px-1">
             <span>
               💡 Try: <em>"Explain the main algorithm"</em> or <em>"Summarize Chapter 1"</em>
             </span>
@@ -731,21 +731,21 @@ export default function NotesChatSection({
       {/* PDF VIEWER MODAL: Jumps directly to cited page */}
       {isPreviewOpen && previewDoc && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-sm animate-fade-in">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl max-w-4xl w-full h-[85vh] flex flex-col border border-slate-200 dark:border-slate-800 overflow-hidden animate-slide-up">
+          <div className="bg-white dark:bg-[#10192B] rounded-3xl shadow-2xl max-w-4xl w-full h-[85vh] flex flex-col border border-slate-200 dark:border-[#293750] overflow-hidden animate-slide-up">
             {/* Modal Header */}
-            <div className="flex items-center justify-between px-6 py-3.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950">
+            <div className="flex items-center justify-between px-6 py-3.5 border-b border-slate-200 dark:border-[#293750] bg-slate-50 dark:bg-[#080D19]">
               <div className="flex items-center space-x-2.5">
-                <FileText className="w-4 h-4 text-indigo-600" />
-                <span className="text-sm font-bold text-slate-900 dark:text-white truncate max-w-md">
+                <FileText className="w-4 h-4 text-indigo-600 dark:text-sky-400" />
+                <span className="text-sm font-bold text-slate-900 dark:text-[#F8FAFC] truncate max-w-md">
                   {previewDoc.name}
                 </span>
-                <span className="text-xs px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold">
+                <span className="text-xs px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-sky-300 border border-indigo-200 dark:border-indigo-800 font-bold">
                   Page {jumpPage} of {previewDoc.numPages}
                 </span>
               </div>
               <button
                 onClick={() => setIsPreviewOpen(false)}
-                className="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800 transition"
+                className="p-1.5 rounded-xl text-slate-400 dark:text-[#94A3B8] hover:text-slate-600 dark:hover:text-[#F8FAFC] hover:bg-slate-200/60 dark:hover:bg-[#172338] transition"
               >
                 <X className="w-5 h-5" />
               </button>

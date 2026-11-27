@@ -26,16 +26,16 @@ import MarkdownViewer from './MarkdownViewer';
 import { generateStandardPdf, generateDetailedPdf } from '@/lib/pdfGenerator';
 
 const CATEGORY_COLORS = {
-  differentiation: 'bg-amber-50 text-amber-800 border-amber-200',
-  numerical: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-  mathematical: 'bg-indigo-50 text-indigo-800 border-indigo-200',
-  programming: 'bg-slate-900 text-sky-300 border-slate-700',
-  definition: 'bg-sky-50 text-sky-800 border-sky-200',
-  pros_cons: 'bg-teal-50 text-teal-800 border-teal-200',
-  short_notes: 'bg-violet-50 text-violet-800 border-violet-200',
-  explanation: 'bg-purpleBrand-50 text-purpleBrand-800 border-purpleBrand-200',
-  descriptive: 'bg-blue-50 text-blue-800 border-blue-200',
-  other: 'bg-slate-100 text-slate-800 border-slate-200',
+  differentiation: 'bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-[#FBBF24] border-amber-200 dark:border-amber-800/80',
+  numerical: 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-[#34D399] border-emerald-200 dark:border-emerald-800/80',
+  mathematical: 'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-800 dark:text-[#60A5FA] border-indigo-200 dark:border-indigo-800/80',
+  programming: 'bg-slate-900 dark:bg-[#111C30] text-sky-300 dark:text-sky-300 border-slate-700 dark:border-[#293750]',
+  definition: 'bg-sky-50 dark:bg-sky-950/50 text-sky-800 dark:text-[#60A5FA] border-sky-200 dark:border-sky-800/80',
+  pros_cons: 'bg-teal-50 dark:bg-teal-950/50 text-teal-800 dark:text-[#34D399] border-teal-200 dark:border-teal-800/80',
+  short_notes: 'bg-violet-50 dark:bg-violet-950/50 text-violet-800 dark:text-[#C084FC] border-violet-200 dark:border-violet-800/80',
+  explanation: 'bg-purpleBrand-50 dark:bg-purpleBrand-950/50 text-purpleBrand-800 dark:text-[#C084FC] border-purpleBrand-200 dark:border-purpleBrand-800/80',
+  descriptive: 'bg-blue-50 dark:bg-blue-950/50 text-blue-800 dark:text-[#60A5FA] border-blue-200 dark:border-blue-800/80',
+  other: 'bg-slate-100 dark:bg-[#172338] text-slate-800 dark:text-[#CBD5E1] border-slate-200 dark:border-[#293750]',
 };
 
 export default function ResultsSection({
@@ -278,17 +278,17 @@ export default function ResultsSection({
             </button>
 
             {showExportMenu && (
-              <div className="absolute right-0 top-12 z-50 w-64 bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-100 dark:border-slate-800 p-2 space-y-1 animate-slide-up">
+              <div className="absolute right-0 top-12 z-50 w-64 bg-white dark:bg-[#10192B] rounded-2xl shadow-xl border border-slate-100 dark:border-[#293750] p-2 space-y-1 animate-slide-up">
                 <button
                   onClick={handleExportDetailedPdf}
-                  className="w-full text-left p-2.5 rounded-xl hover:bg-purpleBrand-50 dark:hover:bg-purpleBrand-950/60 transition flex items-start space-x-2.5 group"
+                  className="w-full text-left p-2.5 rounded-xl hover:bg-purpleBrand-50 dark:hover:bg-[#172338] transition flex items-start space-x-2.5 group"
                 >
-                  <FileCheck2 className="w-4 h-4 text-purpleBrand-600 dark:text-purpleBrand-400 mt-0.5" />
+                  <FileCheck2 className="w-4 h-4 text-purpleBrand-600 dark:text-[#C084FC] mt-0.5" />
                   <div>
-                    <div className="text-xs font-bold text-slate-800 dark:text-slate-100 group-hover:text-purpleBrand-700 dark:group-hover:text-purpleBrand-300">
+                    <div className="text-xs font-bold text-slate-800 dark:text-[#F1F5F9] group-hover:text-purpleBrand-700 dark:group-hover:text-[#C084FC]">
                       Download Detailed PDF
                     </div>
-                    <div className="text-[10px] text-slate-400">
+                    <div className="text-[10px] text-slate-400 dark:text-[#94A3B8]">
                       With Cover page, Table of Contents &amp; Metadata
                     </div>
                   </div>
@@ -296,14 +296,14 @@ export default function ResultsSection({
 
                 <button
                   onClick={handleExportStandardPdf}
-                  className="w-full text-left p-2.5 rounded-xl hover:bg-sky-50 dark:hover:bg-sky-950/60 transition flex items-start space-x-2.5 group"
+                  className="w-full text-left p-2.5 rounded-xl hover:bg-sky-50 dark:hover:bg-[#172338] transition flex items-start space-x-2.5 group"
                 >
-                  <FileText className="w-4 h-4 text-sky-600 dark:text-sky-400 mt-0.5" />
+                  <FileText className="w-4 h-4 text-sky-600 dark:text-[#60A5FA] mt-0.5" />
                   <div>
-                    <div className="text-xs font-bold text-slate-800 dark:text-slate-100 group-hover:text-sky-700 dark:group-hover:text-sky-300">
+                    <div className="text-xs font-bold text-slate-800 dark:text-[#F1F5F9] group-hover:text-sky-700 dark:group-hover:text-[#60A5FA]">
                       Download Standard PDF
                     </div>
-                    <div className="text-[10px] text-slate-400">
+                    <div className="text-[10px] text-slate-400 dark:text-[#94A3B8]">
                       Clean revision sheet layout (no cover page)
                     </div>
                   </div>
@@ -322,7 +322,7 @@ export default function ResultsSection({
 
           <button
             onClick={onReset}
-            className="px-3.5 py-2.5 rounded-2xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold transition flex items-center space-x-1 border border-slate-200 dark:border-slate-700"
+            className="px-3.5 py-2.5 rounded-2xl text-slate-600 dark:text-[#CBD5E1] hover:bg-slate-100 dark:hover:bg-[#172338] text-xs font-bold transition flex items-center space-x-1 border border-slate-200 dark:border-[#293750]"
             title="Start fresh with a new document"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -333,10 +333,10 @@ export default function ResultsSection({
 
       {/* Question Navigation Pills & Global Expand/Collapse Bar */}
       {answers.length > 0 && (
-        <div className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-2xl p-3.5 sm:px-5 border border-slate-100 dark:border-slate-800 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sticky top-16 z-20">
+        <div className="bg-white/95 dark:bg-[#10192B]/95 backdrop-blur-md rounded-2xl p-3.5 sm:px-5 border border-slate-100 dark:border-[#293750] shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sticky top-16 z-20">
           <div className="flex items-center space-x-2 overflow-x-auto max-w-full pb-1 sm:pb-0">
-            <span className="flex items-center space-x-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 flex-shrink-0 mr-1">
-              <Navigation className="w-3 h-3 text-purpleBrand-500" />
+            <span className="flex items-center space-x-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-[#94A3B8] flex-shrink-0 mr-1">
+              <Navigation className="w-3 h-3 text-purpleBrand-500 dark:text-[#C084FC]" />
               <span className="hidden sm:inline">Jump to:</span>
             </span>
             <div className="flex items-center space-x-1.5">
@@ -349,10 +349,10 @@ export default function ResultsSection({
                     onClick={() => scrollToQuestion(idx)}
                     className={`px-2.5 py-1 rounded-xl text-xs font-bold transition-all flex-shrink-0 border ${
                       isErr
-                        ? 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800'
+                        ? 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-[#F87171] border-rose-200 dark:border-rose-800'
                         : isActive
                         ? 'bg-gradient-to-r from-sky-500 to-purpleBrand-600 text-white border-transparent shadow-xs'
-                        : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-sky-50 dark:hover:bg-sky-950/60 hover:text-brand-700 dark:hover:text-brand-300'
+                        : 'bg-slate-50 dark:bg-[#172338] text-slate-600 dark:text-[#CBD5E1] border-slate-200 dark:border-[#293750] hover:bg-sky-50 dark:hover:bg-[#1F2E49] hover:text-brand-700 dark:hover:text-[#F8FAFC]'
                     }`}
                     title={`Jump to Question ${item.question_number || idx + 1}`}
                   >
@@ -365,9 +365,9 @@ export default function ResultsSection({
 
           <button
             onClick={toggleExpandCollapseAll}
-            className="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-bold border border-slate-200 dark:border-slate-700 transition flex items-center space-x-1.5 flex-shrink-0 self-end sm:self-auto"
+            className="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-[#172338] hover:bg-slate-100 dark:hover:bg-[#1F2E49] text-slate-600 dark:text-[#CBD5E1] text-xs font-bold border border-slate-200 dark:border-[#293750] transition flex items-center space-x-1.5 flex-shrink-0 self-end sm:self-auto"
           >
-            <ChevronsUpDown className="w-3.5 h-3.5 text-purpleBrand-600 dark:text-purpleBrand-400" />
+            <ChevronsUpDown className="w-3.5 h-3.5 text-purpleBrand-600 dark:text-[#C084FC]" />
             <span>{allCollapsed ? 'Expand All' : 'Collapse All'}</span>
           </button>
         </div>
@@ -388,12 +388,12 @@ export default function ResultsSection({
             <div
               key={item.id || index}
               id={`question-card-${index}`}
-              className="scroll-mt-32 bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm hover:shadow-card-hover transition-all duration-300 overflow-hidden"
+              className="scroll-mt-32 bg-white dark:bg-[#10192B] rounded-3xl border border-slate-100 dark:border-[#293750] shadow-sm hover:shadow-card-hover transition-all duration-300 overflow-hidden"
             >
               {/* Question Header Card */}
               <div
                 onClick={() => toggleCardCollapse(index)}
-                className="cursor-pointer bg-gradient-to-r from-sky-50/70 via-purpleBrand-50/30 to-white dark:from-slate-900 dark:via-purpleBrand-950/20 dark:to-slate-900 p-5 sm:p-6 border-b border-slate-100 dark:border-slate-800 flex items-start justify-between gap-4 select-none"
+                className="cursor-pointer bg-gradient-to-r from-sky-50/70 via-purpleBrand-50/30 to-white dark:from-[#10192B] dark:via-purpleBrand-950/20 dark:to-[#10192B] p-5 sm:p-6 border-b border-slate-100 dark:border-[#293750] flex items-start justify-between gap-4 select-none"
               >
                 <div className="flex items-start space-x-3.5 flex-1 min-w-0">
                   <span className="min-w-8 h-8 px-2 rounded-xl bg-gradient-to-tr from-sky-500 via-indigo-600 to-purpleBrand-600 text-white font-extrabold text-xs flex items-center justify-center flex-shrink-0 shadow-xs mt-0.5">
@@ -401,7 +401,7 @@ export default function ResultsSection({
                   </span>
                   <div className="flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5 mb-1">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-purpleBrand-700 dark:text-purpleBrand-400">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-purpleBrand-700 dark:text-[#C084FC]">
                         Question {item.question_number || index + 1}
                       </span>
                       {item.category && (
@@ -411,12 +411,12 @@ export default function ResultsSection({
                         </span>
                       )}
                       {item.answer_type && (
-                        <span className="text-[9px] uppercase font-bold px-1.5 py-0.5 rounded bg-sky-100 dark:bg-sky-950/60 text-sky-800 dark:text-sky-300 border border-sky-200 dark:border-sky-800">
+                        <span className="text-[9px] uppercase font-bold px-1.5 py-0.5 rounded bg-sky-100 dark:bg-sky-950/60 text-sky-800 dark:text-[#60A5FA] border border-sky-200 dark:border-sky-800">
                           {item.answer_type}
                         </span>
                       )}
                     </div>
-                    <h4 className="text-base font-extrabold text-slate-900 dark:text-white leading-snug">
+                    <h4 className="text-base font-extrabold text-slate-900 dark:text-[#F8FAFC] leading-snug">
                       {item.question}
                     </h4>
                   </div>
@@ -430,10 +430,10 @@ export default function ResultsSection({
                   {!isEditing && (
                     <button
                       onClick={() => startEditAnswer(index)}
-                      className="px-2.5 py-1.5 rounded-xl text-xs font-semibold transition flex items-center space-x-1 border bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 shadow-xs"
+                      className="px-2.5 py-1.5 rounded-xl text-xs font-semibold transition flex items-center space-x-1 border bg-white dark:bg-[#172338] hover:bg-slate-50 dark:hover:bg-[#1F2E49] text-slate-600 dark:text-[#CBD5E1] border-slate-200 dark:border-[#293750] shadow-xs"
                       title="Edit this answer text"
                     >
-                      <Edit3 className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+                      <Edit3 className="w-3.5 h-3.5 text-slate-500 dark:text-[#94A3B8]" />
                       <span className="hidden sm:inline">Edit</span>
                     </button>
                   )}
@@ -442,11 +442,11 @@ export default function ResultsSection({
                     <button
                       onClick={() => handleRegenerateItem(index)}
                       disabled={isRegenerating || isGenerating}
-                      className="px-2.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 border bg-white dark:bg-slate-800 hover:bg-purpleBrand-50 dark:hover:bg-purpleBrand-950/60 text-purpleBrand-700 dark:text-purpleBrand-300 border-slate-200 dark:border-slate-700 hover:border-purpleBrand-200 shadow-xs disabled:opacity-50"
+                      className="px-2.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 border bg-white dark:bg-[#172338] hover:bg-purpleBrand-50 dark:hover:bg-purpleBrand-950/60 text-purpleBrand-700 dark:text-[#C084FC] border-slate-200 dark:border-[#293750] hover:border-purpleBrand-200 dark:hover:border-purpleBrand-700 shadow-xs disabled:opacity-50"
                       title="Regenerate this answer"
                     >
                       <RefreshCw
-                        className={`w-3.5 h-3.5 ${isRegenerating ? 'animate-spin text-purpleBrand-600' : ''}`}
+                        className={`w-3.5 h-3.5 ${isRegenerating ? 'animate-spin text-purpleBrand-600 dark:text-[#C084FC]' : ''}`}
                       />
                       <span className="hidden md:inline">
                         {isRegenerating ? 'Regenerating...' : 'Regenerate'}
@@ -463,22 +463,22 @@ export default function ResultsSection({
                     }
                     className={`px-2.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 border ${
                       isCopied
-                        ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
-                        : 'bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 shadow-xs'
+                        ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-[#34D399] border-emerald-200 dark:border-emerald-800'
+                        : 'bg-white dark:bg-[#172338] hover:bg-slate-50 dark:hover:bg-[#1F2E49] text-slate-600 dark:text-[#CBD5E1] border-slate-200 dark:border-[#293750] shadow-xs'
                     }`}
                     title="Copy question and answer"
                   >
                     {isCopied ? (
-                      <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                      <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-[#34D399]" />
                     ) : (
-                      <Copy className="w-3.5 h-3.5 text-slate-400" />
+                      <Copy className="w-3.5 h-3.5 text-slate-400 dark:text-[#94A3B8]" />
                     )}
                     <span className="hidden sm:inline">{isCopied ? 'Copied' : 'Copy'}</span>
                   </button>
 
                   <button
                     onClick={() => toggleCardCollapse(index)}
-                    className="p-1.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 shadow-xs transition"
+                    className="p-1.5 rounded-xl bg-white dark:bg-[#172338] hover:bg-slate-100 dark:hover:bg-[#1F2E49] text-slate-500 dark:text-[#CBD5E1] border border-slate-200 dark:border-[#293750] shadow-xs transition"
                     title={isCollapsed ? 'Expand answer' : 'Collapse answer'}
                   >
                     {isCollapsed ? (
@@ -494,7 +494,7 @@ export default function ResultsSection({
               {!isCollapsed && (
                 <div className="p-6 sm:p-7">
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-                    <div className="flex items-center space-x-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    <div className="flex items-center space-x-2 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-[#94A3B8]">
                       <span
                         className={`w-2 h-2 rounded-full inline-block ${
                           isRegenerating ? 'bg-amber-500 animate-ping' : 'bg-emerald-500 animate-pulse'
@@ -502,7 +502,7 @@ export default function ResultsSection({
                       />
                       <span>{isRegenerating ? 'Regenerating Solution...' : 'Academic Answer'}</span>
                       {item.modelUsed && (
-                        <span className="text-[10px] font-mono bg-purpleBrand-50 dark:bg-purpleBrand-950/60 text-purpleBrand-700 dark:text-purpleBrand-300 border border-purpleBrand-200/60 dark:border-purpleBrand-800/60 px-2 py-0.5 rounded-md lowercase">
+                        <span className="text-[10px] font-mono bg-purpleBrand-50 dark:bg-purpleBrand-950/60 text-purpleBrand-700 dark:text-[#C084FC] border border-purpleBrand-200/60 dark:border-purpleBrand-800/60 px-2 py-0.5 rounded-md lowercase">
                           {item.modelUsed}
                         </span>
                       )}
@@ -510,23 +510,23 @@ export default function ResultsSection({
 
                     {item.mathVerified ? (
                       <span
-                        className="inline-flex items-center space-x-1 text-[10px] font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/40 px-2 py-0.5 rounded-md border border-indigo-200 dark:border-indigo-800/60"
+                        className="inline-flex items-center space-x-1 text-[10px] font-semibold text-indigo-700 dark:text-[#60A5FA] bg-indigo-50 dark:bg-[#172338] px-2.5 py-1 rounded-md border border-indigo-200 dark:border-[#293750]"
                         title={item.verificationDetails?.note || 'Verified by Mathematical Computation Engine'}
                       >
-                        <ShieldCheck className="w-3 h-3 text-indigo-600 dark:text-indigo-400" />
+                        <ShieldCheck className="w-3.5 h-3.5 text-indigo-600 dark:text-[#60A5FA]" />
                         <span>Math Computation Verified</span>
                       </span>
                     ) : item.verified ? (
                       <span
-                        className="inline-flex items-center space-x-1 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-800/60"
+                        className="inline-flex items-center space-x-1 text-[10px] font-semibold text-emerald-700 dark:text-[#34D399] bg-emerald-50 dark:bg-[#172338] px-2.5 py-1 rounded-md border border-emerald-200 dark:border-[#293750]"
                         title={item.verificationDetails?.note || 'Quality Verified'}
                       >
-                        <ShieldCheck className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+                        <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-[#34D399]" />
                         <span>Quality Verified</span>
                       </span>
                     ) : (
                       <span
-                        className="inline-flex items-center space-x-1 text-[10px] font-medium text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/50 px-2 py-0.5 rounded-md border border-slate-200 dark:border-slate-700"
+                        className="inline-flex items-center space-x-1 text-[10px] font-medium text-slate-500 dark:text-[#94A3B8] bg-slate-50 dark:bg-[#172338] px-2.5 py-1 rounded-md border border-slate-200 dark:border-[#293750]"
                         title="Calculation not independently computed"
                       >
                         <span>Not Independently Verified</span>
@@ -536,21 +536,21 @@ export default function ResultsSection({
 
                   {/* Inline Editing Mode */}
                   {isEditing ? (
-                    <div className="space-y-3 bg-slate-50 dark:bg-slate-950 p-4 rounded-2xl border border-purpleBrand-200 dark:border-purpleBrand-800">
-                      <div className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-300">
+                    <div className="space-y-3 bg-slate-50 dark:bg-[#111C30] p-4 rounded-2xl border border-purpleBrand-200 dark:border-[#293750]">
+                      <div className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-[#F8FAFC]">
                         <span>Editing Answer (Markdown &amp; LaTeX supported)</span>
-                        <span className="text-[10px] text-slate-400">Edits are reflected in PDF &amp; TXT exports</span>
+                        <span className="text-[10px] text-slate-400 dark:text-[#94A3B8]">Edits are reflected in PDF &amp; TXT exports</span>
                       </div>
                       <textarea
                         value={editText}
                         onChange={(e) => setEditText(e.target.value)}
                         rows={10}
-                        className="w-full p-3.5 text-xs font-mono rounded-xl border border-purpleBrand-300 dark:border-purpleBrand-700 focus:outline-none focus:ring-2 focus:ring-purpleBrand-500/20 text-slate-800 dark:text-slate-100 bg-white dark:bg-slate-900"
+                        className="w-full p-3.5 text-xs font-mono rounded-xl border border-purpleBrand-300 dark:border-[#293750] focus:outline-none focus:ring-2 focus:ring-purpleBrand-500/20 text-slate-800 dark:text-[#F1F5F9] bg-white dark:bg-[#172338]"
                       />
                       <div className="flex items-center space-x-2 justify-end">
                         <button
                           onClick={cancelEditAnswer}
-                          className="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 transition"
+                          className="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-[#CBD5E1] hover:bg-slate-200 dark:hover:bg-[#1F2E49] transition"
                         >
                           Cancel
                         </button>
@@ -564,22 +564,22 @@ export default function ResultsSection({
                       </div>
                     </div>
                   ) : isRegenerating ? (
-                    <div className="py-8 flex flex-col items-center justify-center text-center space-y-3 bg-slate-50/70 dark:bg-slate-950/60 rounded-2xl border border-slate-100 dark:border-slate-800">
-                      <Loader2 className="w-6 h-6 text-purpleBrand-600 animate-spin" />
-                      <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                    <div className="py-8 flex flex-col items-center justify-center text-center space-y-3 bg-slate-50/70 dark:bg-[#111C30] rounded-2xl border border-slate-100 dark:border-[#293750]">
+                      <Loader2 className="w-6 h-6 text-purpleBrand-600 dark:text-[#C084FC] animate-spin" />
+                      <p className="text-xs font-semibold text-slate-500 dark:text-[#94A3B8]">
                         Regenerating answer with Google Gemini professor persona...
                       </p>
                     </div>
                   ) : isError ? (
-                    <div className="bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200 p-4 rounded-2xl text-sm flex items-start space-x-3">
-                      <AlertCircle className="w-5 h-5 text-rose-600 dark:text-rose-400 flex-shrink-0 mt-0.5" />
+                    <div className="bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-[#F87171] p-4 rounded-2xl text-sm flex items-start space-x-3">
+                      <AlertCircle className="w-5 h-5 text-rose-600 dark:text-[#F87171] flex-shrink-0 mt-0.5" />
                       <div>
-                        <p className="font-semibold">Answer Generation Failed</p>
+                        <p className="font-semibold text-rose-900 dark:text-[#F87171]">Answer Generation Failed</p>
                         <p className="text-xs text-rose-700 dark:text-rose-300 mt-1">{item.answer}</p>
                       </div>
                     </div>
                   ) : (
-                    <div className="text-slate-800 dark:text-slate-200 leading-relaxed">
+                    <div className="text-slate-800 dark:text-[#F1F5F9] leading-relaxed">
                       <MarkdownViewer content={item.answer} />
                     </div>
                   )}

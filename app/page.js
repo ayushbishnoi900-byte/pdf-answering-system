@@ -373,7 +373,7 @@ export default function Home() {
   const hasEffectiveKey = Boolean(apiKey || hasServerKey);
 
   return (
-    <div className="min-h-screen flex flex-col bg-white dark:bg-[#090d16] text-slate-800 dark:text-slate-100 bg-grid-pattern relative selection:bg-purpleBrand-500 selection:text-white transition-colors duration-200">
+    <div className="min-h-screen flex flex-col bg-white dark:bg-[#080D19] text-slate-800 dark:text-[#F1F5F9] bg-grid-pattern relative selection:bg-purpleBrand-500 selection:text-white transition-colors duration-200">
       {/* Top Navbar */}
       <Navbar
         hasApiKey={hasEffectiveKey}
@@ -391,10 +391,10 @@ export default function Home() {
           /* Feature 2: Chat with Your Notes (RAG System) */
           <div className="space-y-6">
             <div className="text-center max-w-2xl mx-auto mb-4">
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-[#F8FAFC] tracking-tight">
                 Chat with Your <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-500 via-indigo-600 to-purple-600">Study Notes</span>
               </h2>
-              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1.5">
+              <p className="text-xs sm:text-sm text-slate-500 dark:text-[#94A3B8] mt-1.5">
                 Upload your course notes, textbooks, and study PDFs to ask questions, explore derivations, and get verified page references.
               </p>
             </div>
@@ -427,16 +427,16 @@ export default function Home() {
 
             {/* Loading Overlay / Progress Indicator */}
             {(isExtracting || isGenerating) && (
-              <div className="max-w-2xl mx-auto mb-10 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-3xl p-8 border border-purpleBrand-100 dark:border-purpleBrand-900/50 shadow-glow-md text-center animate-slide-up">
-                <div className="w-16 h-16 mx-auto mb-4 rounded-3xl bg-gradient-to-tr from-sky-50 via-purpleBrand-50 to-indigo-50 dark:from-slate-800 dark:via-purpleBrand-950/60 dark:to-slate-800 border border-purpleBrand-200 dark:border-purpleBrand-800 text-purpleBrand-600 dark:text-purpleBrand-400 flex items-center justify-center shadow-xs">
+              <div className="max-w-2xl mx-auto mb-10 bg-white/95 dark:bg-[#10192B]/95 backdrop-blur-md rounded-3xl p-8 border border-purpleBrand-100 dark:border-[#293750] shadow-glow-md text-center animate-slide-up">
+                <div className="w-16 h-16 mx-auto mb-4 rounded-3xl bg-gradient-to-tr from-sky-50 via-purpleBrand-50 to-indigo-50 dark:from-[#172338] dark:via-purpleBrand-950/60 dark:to-[#172338] border border-purpleBrand-200 dark:border-[#293750] text-purpleBrand-600 dark:text-[#C084FC] flex items-center justify-center shadow-xs">
                   <Loader2 className="w-8 h-8 animate-spin" />
                 </div>
-                <h3 className="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                <h3 className="text-xl font-extrabold text-slate-900 dark:text-[#F8FAFC] tracking-tight">
                   {isExtracting ? 'Analyzing Document & Extracting Questions' : 'Generating AI Answers with Google Gemini'}
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 mb-5">{progressStatus}</p>
+                <p className="text-xs text-slate-500 dark:text-[#CBD5E1] mt-1.5 mb-5">{progressStatus}</p>
 
-                <div className="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden p-0.5 border border-slate-200/60 dark:border-slate-700">
+                <div className="w-full h-2.5 bg-slate-100 dark:bg-[#172338] rounded-full overflow-hidden p-0.5 border border-slate-200/60 dark:border-[#293750]">
                   <div className="h-full bg-gradient-to-r from-sky-500 via-indigo-500 to-purpleBrand-600 rounded-full shimmer-effect w-full" />
                 </div>
               </div>
@@ -444,16 +444,16 @@ export default function Home() {
 
             {/* Scanned Image / Empty PDF Notice */}
             {docNotice && step === 1 && (
-              <div className="max-w-4xl mx-auto mb-6 p-6 rounded-3xl bg-amber-50/90 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200 shadow-sm animate-slide-up">
+              <div className="max-w-4xl mx-auto mb-6 p-6 rounded-3xl bg-amber-50/90 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-900 dark:text-[#FBBF24] shadow-sm animate-slide-up">
                 <div className="flex items-start space-x-3.5">
-                  <AlertTriangle className="w-6 h-6 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+                  <AlertTriangle className="w-6 h-6 text-amber-600 dark:text-[#FBBF24] flex-shrink-0 mt-0.5" />
                   <div className="flex-1">
                     <h4 className="text-sm font-bold text-amber-950 dark:text-amber-100 mb-1">
                       {docNotice.isScanned
                         ? 'Scanned Image PDF Detected'
                         : 'Document Notice'}
                     </h4>
-                    <p className="text-xs text-amber-800 dark:text-amber-300 leading-relaxed">
+                    <p className="text-xs text-amber-800 dark:text-amber-200 leading-relaxed">
                       {docNotice.message}
                     </p>
                     <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -465,7 +465,7 @@ export default function Home() {
                       </button>
                       <button
                         onClick={handleFileRemove}
-                        className="px-4 py-2 rounded-xl bg-white dark:bg-slate-900 hover:bg-amber-100/60 dark:hover:bg-amber-950/60 border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 text-xs font-semibold transition"
+                        className="px-4 py-2 rounded-xl bg-white dark:bg-[#10192B] hover:bg-amber-100/60 dark:hover:bg-amber-950/60 border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 text-xs font-semibold transition"
                       >
                         Upload Another PDF
                       </button>

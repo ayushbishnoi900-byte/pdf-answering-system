@@ -8,6 +8,11 @@ module.exports = {
   theme: {
     extend: {
       colors: {
+        darkMain: '#080D19',
+        darkCard: '#10192B',
+        darkElevated: '#172338',
+        darkInput: '#111C30',
+        darkBorder: '#293750',
         brand: {
           50: '#f0f7ff',
           100: '#e0effe',
