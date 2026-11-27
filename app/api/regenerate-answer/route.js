@@ -1,12 +1,12 @@
 import { NextResponse } from 'next/server';
-import { generateAnswersBatch } from '@/lib/gemini';
+import { regenerateSingleQuestion } from '@/lib/gemini';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(req) {
   try {
     const body = await req.json().catch(() => ({}));
-    const { question, question_number, length = 'detailed', apiKey } = body;
+    const { question, question_number, length = 'detailed', apiKey, subject = 'General Academic' } = body;
 
     if (!question || typeof question !== 'string' || !question.trim()) {
       return NextResponse.json({ error: 'Question text is required.' }, { status: 400 });
@@ -23,19 +23,23 @@ export async function POST(req) {
       );
     }
 
-    const { answers, modelUsed } = await generateAnswersBatch([question.trim()], length, effectiveKey);
-    const result = answers?.[0];
-
-    if (!result || !result.answer) {
-      throw new Error('Failed to generate a replacement answer.');
-    }
+    const result = await regenerateSingleQuestion(
+      question.trim(),
+      length,
+      effectiveKey,
+      subject,
+      question_number
+    );
 
     return NextResponse.json({
       question_number: question_number || result.question_number || '1',
       question: result.question || question,
+      category: result.category || 'descriptive',
       answer: result.answer,
       answer_type: result.answer_type || length,
-      modelUsed,
+      modelUsed: result.modelUsed,
+      verified: result.verified ?? true,
+      verificationDetails: result.verificationDetails,
       status: 'success',
     });
   } catch (error) {

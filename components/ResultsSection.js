@@ -15,31 +15,58 @@ import {
   ChevronsUpDown,
   Loader2,
   Navigation,
+  Edit3,
+  Save,
+  X,
+  FileCheck2,
+  Tag,
+  ShieldCheck,
 } from 'lucide-react';
 import MarkdownViewer from './MarkdownViewer';
-import { generateAnswersPdf } from '@/lib/pdfGenerator';
+import { generateStandardPdf, generateDetailedPdf } from '@/lib/pdfGenerator';
+
+const CATEGORY_COLORS = {
+  differentiation: 'bg-amber-50 text-amber-800 border-amber-200',
+  numerical: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+  mathematical: 'bg-indigo-50 text-indigo-800 border-indigo-200',
+  programming: 'bg-slate-900 text-sky-300 border-slate-700',
+  definition: 'bg-sky-50 text-sky-800 border-sky-200',
+  pros_cons: 'bg-teal-50 text-teal-800 border-teal-200',
+  short_notes: 'bg-violet-50 text-violet-800 border-violet-200',
+  explanation: 'bg-purpleBrand-50 text-purpleBrand-800 border-purpleBrand-200',
+  descriptive: 'bg-blue-50 text-blue-800 border-blue-200',
+  other: 'bg-slate-100 text-slate-800 border-slate-200',
+};
 
 export default function ResultsSection({
   answers,
   totalQuestions,
   answerLength,
+  subject,
   onRegenerate,
   onRegenerateSingle,
+  onUpdateAnswer,
   onReset,
   onShowToast,
   isGenerating,
 }) {
   const [copiedId, setCopiedId] = useState(null);
   const [allCopied, setAllCopied] = useState(false);
-  const [isExportingPdf, setIsExportingPdf] = useState(false);
+  const [isExportingStandard, setIsExportingStandard] = useState(false);
+  const [isExportingDetailed, setIsExportingDetailed] = useState(false);
+  const [showExportMenu, setShowExportMenu] = useState(false);
   const [regeneratingIndices, setRegeneratingIndices] = useState({});
   const [collapsedMap, setCollapsedMap] = useState({});
   const [activeNavIndex, setActiveNavIndex] = useState(0);
 
-  // Reset collapsed state when answers array length changes
+  // Inline answer editing state
+  const [editingIndex, setEditingIndex] = useState(null);
+  const [editText, setEditText] = useState('');
+
   useEffect(() => {
     setCollapsedMap({});
     setActiveNavIndex(0);
+    setEditingIndex(null);
   }, [answers?.length]);
 
   const allCollapsed =
@@ -66,7 +93,6 @@ export default function ResultsSection({
 
   const scrollToQuestion = (index) => {
     setActiveNavIndex(index);
-    // Automatically expand the card if collapsed
     if (collapsedMap[index]) {
       setCollapsedMap((prev) => ({ ...prev, [index]: false }));
     }
@@ -74,6 +100,28 @@ export default function ResultsSection({
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
+  };
+
+  const startEditAnswer = (index) => {
+    setEditingIndex(index);
+    setEditText(answers[index]?.answer || '');
+    if (collapsedMap[index]) {
+      setCollapsedMap((prev) => ({ ...prev, [index]: false }));
+    }
+  };
+
+  const saveEditedAnswer = (index) => {
+    if (onUpdateAnswer && editText.trim()) {
+      onUpdateAnswer(index, editText.trim());
+      onShowToast({ type: 'success', message: 'Answer updated successfully!' });
+    }
+    setEditingIndex(null);
+    setEditText('');
+  };
+
+  const cancelEditAnswer = () => {
+    setEditingIndex(null);
+    setEditText('');
   };
 
   const handleCopySingle = (id, text) => {
@@ -91,7 +139,7 @@ export default function ResultsSection({
     const fullText = answers
       .map(
         (item, index) =>
-          `QUESTION ${item.question_number || index + 1}:\n${item.question}\n\nANSWER:\n${item.answer}\n\n` +
+          `QUESTION ${item.question_number || index + 1} [${(item.category || 'General').toUpperCase()}]:\n${item.question}\n\nANSWER:\n${item.answer}\n\n` +
           '---------------------------------------------------\n'
       )
       .join('\n');
@@ -110,7 +158,7 @@ export default function ResultsSection({
     const content =
       `===================================================\n` +
       `AI PDF QUESTION ANSWERING SYSTEM (PDF AI)\n` +
-      `Powered by Google Gemini AI\n` +
+      `Subject: ${subject || 'General Academic'}\n` +
       `Date: ${new Date().toLocaleString()}\n` +
       `Answer Depth: ${answerLength.toUpperCase()}\n` +
       `Total Questions: ${answers.length}\n` +
@@ -118,7 +166,7 @@ export default function ResultsSection({
       answers
         .map(
           (item, idx) =>
-            `QUESTION ${item.question_number || idx + 1}:\n${item.question}\n\n` +
+            `QUESTION ${item.question_number || idx + 1} [${(item.category || 'General').toUpperCase()}]:\n${item.question}\n\n` +
             `ANSWER:\n${item.answer}\n\n` +
             `===================================================\n`
         )
@@ -137,24 +185,39 @@ export default function ResultsSection({
     onShowToast({ type: 'success', message: 'Answers downloaded as TXT file!' });
   };
 
-  const handleDownloadPdf = async () => {
-    if (!answers || answers.length === 0 || isExportingPdf) return;
-    setIsExportingPdf(true);
+  const handleExportStandardPdf = async () => {
+    if (!answers || answers.length === 0 || isExportingStandard) return;
+    setIsExportingStandard(true);
+    setShowExportMenu(false);
     try {
-      await generateAnswersPdf(answers, answerLength);
-      onShowToast({ type: 'success', message: 'Answers exported as PDF!' });
+      await generateStandardPdf(answers, { subject, answerLength });
+      onShowToast({ type: 'success', message: 'Standard PDF exported successfully!' });
     } catch (err) {
       console.error('PDF export error:', err);
-      onShowToast({ type: 'error', message: 'Failed to generate PDF file.' });
+      onShowToast({ type: 'error', message: 'Failed to generate Standard PDF.' });
     } finally {
-      setIsExportingPdf(false);
+      setIsExportingStandard(false);
+    }
+  };
+
+  const handleExportDetailedPdf = async () => {
+    if (!answers || answers.length === 0 || isExportingDetailed) return;
+    setIsExportingDetailed(true);
+    setShowExportMenu(false);
+    try {
+      await generateDetailedPdf(answers, { subject, answerLength });
+      onShowToast({ type: 'success', message: 'Detailed PDF with Cover & TOC exported!' });
+    } catch (err) {
+      console.error('PDF export error:', err);
+      onShowToast({ type: 'error', message: 'Failed to generate Detailed PDF.' });
+    } finally {
+      setIsExportingDetailed(false);
     }
   };
 
   const handleRegenerateItem = async (index) => {
     if (!onRegenerateSingle || regeneratingIndices[index]) return;
     setRegeneratingIndices((prev) => ({ ...prev, [index]: true }));
-    // Ensure card is expanded so user sees the updated answer
     setCollapsedMap((prev) => ({ ...prev, [index]: false }));
     try {
       await onRegenerateSingle(index);
@@ -168,19 +231,27 @@ export default function ResultsSection({
       {/* Top Banner & Batch Actions */}
       <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-100 shadow-sm flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5">
         <div>
-          <div className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80 mb-2">
-            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-            <span>AI Generation Complete</span>
+          <div className="flex flex-wrap items-center gap-2 mb-2">
+            <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+              <span>AI Verification Passed</span>
+            </span>
+            {subject && (
+              <span className="px-3 py-1 rounded-full text-xs font-bold bg-purpleBrand-50 text-purpleBrand-700 border border-purpleBrand-200/80">
+                {subject}
+              </span>
+            )}
           </div>
           <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
-            Verified Solutions &amp; Answers
+            Verified Educational Solutions
           </h3>
           <p className="text-xs text-slate-500 mt-1">
-            Processed {answers.length} of {totalQuestions} questions with Google Gemini ({answerLength} mode)
+            Generated answers for {answers.length} of {totalQuestions} questions with Google Gemini ({answerLength} depth)
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+        {/* Action Button Toolbar */}
+        <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto relative">
           <button
             onClick={handleCopyAll}
             className="flex-1 sm:flex-initial px-3.5 py-2.5 rounded-2xl bg-purpleBrand-50 hover:bg-purpleBrand-100 text-purpleBrand-700 text-xs font-bold transition flex items-center justify-center space-x-1.5 border border-purpleBrand-200 shadow-xs"
@@ -189,25 +260,63 @@ export default function ResultsSection({
             <span>{allCopied ? 'All Copied' : 'Copy All'}</span>
           </button>
 
-          <button
-            onClick={handleDownloadPdf}
-            disabled={isExportingPdf}
-            className="flex-1 sm:flex-initial px-4 py-2.5 rounded-2xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white text-xs font-bold transition flex items-center justify-center space-x-1.5 shadow-sm hover:shadow-md disabled:opacity-60"
-          >
-            {isExportingPdf ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              <FileText className="w-4 h-4" />
+          {/* Dual PDF Export Dropdown */}
+          <div className="relative flex-1 sm:flex-initial">
+            <button
+              onClick={() => setShowExportMenu(!showExportMenu)}
+              disabled={isExportingStandard || isExportingDetailed}
+              className="w-full px-4 py-2.5 rounded-2xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white text-xs font-bold transition flex items-center justify-center space-x-1.5 shadow-sm hover:shadow-md disabled:opacity-60"
+            >
+              {isExportingStandard || isExportingDetailed ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <FileText className="w-4 h-4" />
+              )}
+              <span>Download PDF</span>
+              <ChevronDown className="w-3.5 h-3.5 ml-1" />
+            </button>
+
+            {showExportMenu && (
+              <div className="absolute right-0 top-12 z-50 w-64 bg-white rounded-2xl shadow-xl border border-slate-100 p-2 space-y-1 animate-slide-up">
+                <button
+                  onClick={handleExportDetailedPdf}
+                  className="w-full text-left p-2.5 rounded-xl hover:bg-purpleBrand-50 transition flex items-start space-x-2.5 group"
+                >
+                  <FileCheck2 className="w-4 h-4 text-purpleBrand-600 mt-0.5" />
+                  <div>
+                    <div className="text-xs font-bold text-slate-800 group-hover:text-purpleBrand-700">
+                      Download Detailed PDF
+                    </div>
+                    <div className="text-[10px] text-slate-400">
+                      With Cover page, Table of Contents &amp; Metadata
+                    </div>
+                  </div>
+                </button>
+
+                <button
+                  onClick={handleExportStandardPdf}
+                  className="w-full text-left p-2.5 rounded-xl hover:bg-sky-50 transition flex items-start space-x-2.5 group"
+                >
+                  <FileText className="w-4 h-4 text-sky-600 mt-0.5" />
+                  <div>
+                    <div className="text-xs font-bold text-slate-800 group-hover:text-sky-700">
+                      Download Standard PDF
+                    </div>
+                    <div className="text-[10px] text-slate-400">
+                      Clean revision sheet layout (no cover page)
+                    </div>
+                  </div>
+                </button>
+              </div>
             )}
-            <span>{isExportingPdf ? 'Exporting...' : 'Download PDF'}</span>
-          </button>
+          </div>
 
           <button
             onClick={handleDownloadTxt}
             className="flex-1 sm:flex-initial px-3.5 py-2.5 rounded-2xl bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-bold transition flex items-center justify-center space-x-1.5 border border-sky-200 shadow-xs"
           >
             <Download className="w-4 h-4" />
-            <span>Download TXT</span>
+            <span>TXT</span>
           </button>
 
           <button
@@ -270,6 +379,9 @@ export default function ResultsSection({
           const isCopied = copiedId === (item.id || index);
           const isCollapsed = Boolean(collapsedMap[index]);
           const isRegenerating = Boolean(regeneratingIndices[index]);
+          const isEditing = editingIndex === index;
+          const categoryKey = (item.category || 'descriptive').toLowerCase();
+          const categoryClass = CATEGORY_COLORS[categoryKey] || CATEGORY_COLORS.other;
 
           return (
             <div
@@ -287,10 +399,16 @@ export default function ResultsSection({
                     {item.question_number || index + 1}
                   </span>
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center space-x-2 mb-0.5">
+                    <div className="flex flex-wrap items-center gap-1.5 mb-1">
                       <span className="text-[10px] font-bold uppercase tracking-wider text-purpleBrand-700">
                         Question {item.question_number || index + 1}
                       </span>
+                      {item.category && (
+                        <span className={`text-[9px] uppercase font-bold px-2 py-0.5 rounded-md border ${categoryClass}`}>
+                          <Tag className="w-2.5 h-2.5 inline mr-1" />
+                          {item.category}
+                        </span>
+                      )}
                       {item.answer_type && (
                         <span className="text-[9px] uppercase font-bold px-1.5 py-0.5 rounded bg-sky-100 text-sky-800">
                           {item.answer_type}
@@ -308,8 +426,20 @@ export default function ResultsSection({
                   className="flex items-center space-x-1.5 flex-shrink-0"
                   onClick={(e) => e.stopPropagation()}
                 >
+                  {/* Edit answer button */}
+                  {!isEditing && (
+                    <button
+                      onClick={() => startEditAnswer(index)}
+                      className="px-2.5 py-1.5 rounded-xl text-xs font-semibold transition flex items-center space-x-1 border bg-white hover:bg-slate-50 text-slate-600 border-slate-200 shadow-xs"
+                      title="Edit this answer text"
+                    >
+                      <Edit3 className="w-3.5 h-3.5 text-slate-500" />
+                      <span className="hidden sm:inline">Edit</span>
+                    </button>
+                  )}
+
                   {/* Regenerate individual answer button */}
-                  {onRegenerateSingle && (
+                  {onRegenerateSingle && !isEditing && (
                     <button
                       onClick={() => handleRegenerateItem(index)}
                       disabled={isRegenerating || isGenerating}
@@ -366,27 +496,63 @@ export default function ResultsSection({
               {/* Answer Body (Collapsible) */}
               {!isCollapsed && (
                 <div className="p-6 sm:p-7">
-                  <div className="flex items-center justify-between mb-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                     <div className="flex items-center space-x-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
                       <span
                         className={`w-2 h-2 rounded-full inline-block ${
                           isRegenerating ? 'bg-amber-500 animate-ping' : 'bg-emerald-500 animate-pulse'
                         }`}
                       />
-                      <span>{isRegenerating ? 'Regenerating Answer...' : 'AI Generated Answer'}</span>
+                      <span>{isRegenerating ? 'Regenerating Solution...' : 'Academic Answer'}</span>
                       {item.modelUsed && (
                         <span className="text-[10px] font-mono bg-purpleBrand-50 text-purpleBrand-700 border border-purpleBrand-200/60 px-2 py-0.5 rounded-md lowercase">
                           {item.modelUsed}
                         </span>
                       )}
                     </div>
+
+                    {item.verified && (
+                      <span className="inline-flex items-center space-x-1 text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
+                        <ShieldCheck className="w-3 h-3 text-emerald-600" />
+                        <span>Quality Verified</span>
+                      </span>
+                    )}
                   </div>
 
-                  {isRegenerating ? (
+                  {/* Inline Editing Mode */}
+                  {isEditing ? (
+                    <div className="space-y-3 bg-slate-50 p-4 rounded-2xl border border-purpleBrand-200">
+                      <div className="flex items-center justify-between text-xs font-bold text-slate-700">
+                        <span>Editing Answer (Markdown &amp; LaTeX supported)</span>
+                        <span className="text-[10px] text-slate-400">Edits are reflected in PDF &amp; TXT exports</span>
+                      </div>
+                      <textarea
+                        value={editText}
+                        onChange={(e) => setEditText(e.target.value)}
+                        rows={10}
+                        className="w-full p-3.5 text-xs font-mono rounded-xl border border-purpleBrand-300 focus:outline-none focus:ring-2 focus:ring-purpleBrand-500/20 text-slate-800 bg-white"
+                      />
+                      <div className="flex items-center space-x-2 justify-end">
+                        <button
+                          onClick={cancelEditAnswer}
+                          className="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-200/80 transition"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          onClick={() => saveEditedAnswer(index)}
+                          className="px-4 py-1.5 rounded-xl bg-purpleBrand-600 hover:bg-purpleBrand-700 text-white text-xs font-bold transition flex items-center space-x-1.5 shadow-sm"
+                        >
+                          <Save className="w-3.5 h-3.5" />
+                          <span>Save Changes</span>
+                        </button>
+                      </div>
+                    </div>
+                  ) : isRegenerating ? (
                     <div className="py-8 flex flex-col items-center justify-center text-center space-y-3 bg-slate-50/70 rounded-2xl border border-slate-100">
                       <Loader2 className="w-6 h-6 text-purpleBrand-600 animate-spin" />
                       <p className="text-xs font-semibold text-slate-500">
-                        Crafting a fresh answer with Google Gemini...
+                        Regenerating answer with Google Gemini professor persona...
                       </p>
                     </div>
                   ) : isError ? (

@@ -25,6 +25,7 @@ export default function Home() {
   const [questions, setQuestions] = useState([]);
   const [answers, setAnswers] = useState([]);
   const [answerLength, setAnswerLength] = useState('detailed');
+  const [subject, setSubject] = useState('Computer Science & AI');
 
   // Loading states
   const [isExtracting, setIsExtracting] = useState(false);
@@ -98,12 +99,14 @@ export default function Home() {
     setProgressStatus('Reading PDF and extracting text with PDF.js...');
 
     try {
-      // Step A: Extract raw text from PDF
-      const { text, numPages: pages } = await extractTextFromPdf(file);
+      // Step A: Extract raw text from PDF (with live OCR progress)
+      const { text, numPages: pages, isOcr } = await extractTextFromPdf(file, (p) => {
+        setProgressStatus(p.message || 'Processing document...');
+      });
       setExtractedText(text);
       setNumPages(pages);
 
-      setProgressStatus('Identifying and structuring individual questions...');
+      setProgressStatus('Identifying, structuring, and categorizing individual questions...');
 
       // Step B: Call question extraction route
       const res = await fetch('/api/extract-questions', {
@@ -131,7 +134,9 @@ export default function Home() {
 
       setToast({
         type: 'success',
-        message: `Extracted ${extractedQuestions.length} question${extractedQuestions.length === 1 ? '' : 's'} from ${pages} page${pages === 1 ? '' : 's'}!`,
+        message: isOcr
+          ? `OCR detected & extracted ${extractedQuestions.length} questions from ${pages} scanned page${pages === 1 ? '' : 's'}!`
+          : `Extracted ${extractedQuestions.length} question${extractedQuestions.length === 1 ? '' : 's'} from ${pages} page${pages === 1 ? '' : 's'}!`,
       });
     } catch (err) {
       console.error(err);
@@ -197,7 +202,7 @@ export default function Home() {
     }
 
     setIsGenerating(true);
-    setProgressStatus(`Generating educational answers with Google Gemini (${questions.length} questions, ${answerLength} depth)...`);
+    setProgressStatus(`Generating educational answers with Google Gemini (${questions.length} questions, ${subject}, ${answerLength} depth)...`);
 
     try {
       const res = await fetch('/api/generate-answers', {
@@ -207,6 +212,7 @@ export default function Home() {
           questions,
           length: answerLength,
           apiKey: apiKey || undefined,
+          subject,
         }),
       });
 
@@ -255,6 +261,7 @@ export default function Home() {
           question_number: targetItem.question_number,
           length: lengthToUse,
           apiKey: apiKey || undefined,
+          subject,
         }),
       });
 
@@ -273,8 +280,11 @@ export default function Home() {
             ? {
                 ...ans,
                 answer: data.answer,
+                category: data.category || ans.category,
                 answer_type: data.answer_type || lengthToUse,
                 modelUsed: data.modelUsed || ans.modelUsed,
+                verified: data.verified ?? true,
+                verificationDetails: data.verificationDetails || ans.verificationDetails,
                 status: 'success',
               }
             : ans
@@ -293,6 +303,15 @@ export default function Home() {
         duration: 4500,
       });
     }
+  };
+
+  // Inline answer editor updater
+  const handleUpdateAnswer = (index, newAnswerText) => {
+    setAnswers((prev) =>
+      prev.map((ans, idx) =>
+        idx === index ? { ...ans, answer: newAnswerText } : ans
+      )
+    );
   };
 
   const canGoToStep = (targetStep) => {
@@ -428,6 +447,8 @@ export default function Home() {
             setQuestions={setQuestions}
             answerLength={answerLength}
             setAnswerLength={setAnswerLength}
+            subject={subject}
+            setSubject={setSubject}
             onGenerateAnswers={handleGenerateAnswers}
             onBackToUpload={() => setStep(1)}
             isGenerating={isGenerating}
@@ -440,8 +461,10 @@ export default function Home() {
             answers={answers}
             totalQuestions={questions.length}
             answerLength={answerLength}
+            subject={subject}
             onRegenerate={handleGenerateAnswers}
             onRegenerateSingle={handleRegenerateSingle}
+            onUpdateAnswer={handleUpdateAnswer}
             onReset={handleReset}
             onShowToast={(t) => setToast(t)}
             isGenerating={isGenerating}

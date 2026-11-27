@@ -131,12 +131,15 @@ export default function FileUpload({
           <div className="relative mt-8 flex flex-wrap items-center justify-center gap-4 text-xs text-slate-400 border-t border-slate-100 pt-5">
             <span className="flex items-center space-x-1">
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
-              <span>PDF format only</span>
+              <span>Digital &amp; Scanned PDFs</span>
+            </span>
+            <span>•</span>
+            <span className="flex items-center space-x-1 text-purpleBrand-600 font-semibold">
+              <Sparkles className="w-3 h-3" />
+              <span>Tesseract.js OCR Enabled</span>
             </span>
             <span>•</span>
             <span>Max file size: 15MB</span>
-            <span>•</span>
-            <span>Secure in-browser extraction</span>
           </div>
         </div>
       ) : (

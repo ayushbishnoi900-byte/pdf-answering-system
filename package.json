@@ -22,7 +22,8 @@
     "rehype-katex": "^7.0.1",
     "remark-gfm": "^4.0.1",
     "remark-math": "^6.0.0",
-    "tailwind-merge": "^2.5.5"
+    "tailwind-merge": "^2.5.5",
+    "tesseract.js": "^7.0.0"
   },
   "devDependencies": {
     "autoprefixer": "^10.4.20",

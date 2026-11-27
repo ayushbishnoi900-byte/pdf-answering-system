@@ -12,13 +12,27 @@ import {
   Edit2,
   Check,
   Zap,
+  GraduationCap,
+  Sparkle,
 } from 'lucide-react';
+
+const ACADEMIC_SUBJECTS = [
+  'Computer Science & AI',
+  'Mathematics & Statistics',
+  'Physics & Engineering',
+  'Electrical & Electronics',
+  'Business & Economics',
+  'Chemistry & Life Sciences',
+  'General Academic',
+];
 
 export default function QuestionsReview({
   questions,
   setQuestions,
   answerLength,
   setAnswerLength,
+  subject,
+  setSubject,
   onGenerateAnswers,
   onBackToUpload,
   isGenerating,
@@ -26,6 +40,7 @@ export default function QuestionsReview({
   const [newQuestionText, setNewQuestionText] = useState('');
   const [editingIndex, setEditingIndex] = useState(null);
   const [editText, setEditText] = useState('');
+  const [isCustomSubject, setIsCustomSubject] = useState(false);
 
   const handleAddQuestion = (e) => {
     e.preventDefault();
@@ -59,8 +74,8 @@ export default function QuestionsReview({
   return (
     <div className="w-full max-w-4xl mx-auto space-y-6 animate-slide-up">
       {/* Top Header & Settings bar */}
-      <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-100 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
-        <div>
+      <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-100 shadow-sm space-y-5">
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div className="flex items-center space-x-3.5">
             <span className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-sky-50 to-purpleBrand-100 border border-purpleBrand-200 text-purpleBrand-600 flex items-center justify-center font-bold shadow-xs">
               <ListOrdered className="w-5 h-5" />
@@ -73,38 +88,94 @@ export default function QuestionsReview({
                 </span>
               </h3>
               <p className="text-xs text-slate-500 mt-0.5">
-                Inspect, modify, or add questions before generating AI solutions.
+                Inspect questions, configure academic subject discipline, and select answer depth.
               </p>
             </div>
           </div>
         </div>
 
-        {/* Answer Depth Selector */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2.5 w-full md:w-auto">
-          <div className="flex items-center space-x-1.5 text-xs font-bold text-slate-700">
-            <Sliders className="w-3.5 h-3.5 text-purpleBrand-600" />
-            <span>Answer Depth:</span>
+        {/* Configuration Bar: Subject Selector & Answer Depth */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-slate-100">
+          {/* Subject Discipline */}
+          <div className="space-y-1.5">
+            <label className="flex items-center space-x-1.5 text-xs font-bold text-slate-700">
+              <GraduationCap className="w-3.5 h-3.5 text-purpleBrand-600" />
+              <span>Academic Subject:</span>
+            </label>
+            {!isCustomSubject ? (
+              <div className="flex items-center space-x-2">
+                <select
+                  value={subject}
+                  onChange={(e) => {
+                    if (e.target.value === 'CUSTOM') {
+                      setIsCustomSubject(true);
+                      setSubject('');
+                    } else {
+                      setSubject(e.target.value);
+                    }
+                  }}
+                  className="w-full px-3 py-2 rounded-xl text-xs font-semibold bg-slate-50 border border-slate-200 text-slate-800 focus:outline-none focus:ring-2 focus:ring-purpleBrand-500/20"
+                >
+                  {ACADEMIC_SUBJECTS.map((s) => (
+                    <option key={s} value={s}>
+                      {s}
+                    </option>
+                  ))}
+                  <option value="CUSTOM">+ Other / Custom Subject...</option>
+                </select>
+              </div>
+            ) : (
+              <div className="flex items-center space-x-1.5">
+                <input
+                  type="text"
+                  value={subject}
+                  onChange={(e) => setSubject(e.target.value)}
+                  placeholder="Enter custom subject (e.g. Organic Chemistry)"
+                  className="flex-1 px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-purpleBrand-300 text-slate-800 focus:outline-none focus:ring-2 focus:ring-purpleBrand-500/20"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsCustomSubject(false);
+                    setSubject('General Academic');
+                  }}
+                  className="px-2.5 py-2 rounded-xl text-[11px] font-semibold text-slate-500 hover:bg-slate-100 border border-slate-200"
+                >
+                  Reset
+                </button>
+              </div>
+            )}
           </div>
-          <div className="inline-flex rounded-2xl p-1 bg-slate-100 border border-slate-200/80 w-full sm:w-auto">
-            {[
-              { id: 'short', label: 'Short', hint: '2 Marks' },
-              { id: 'medium', label: 'Medium', hint: '5 Marks' },
-              { id: 'detailed', label: 'Detailed', hint: '10-15M' },
-            ].map((opt) => (
-              <button
-                key={opt.id}
-                onClick={() => setAnswerLength(opt.id)}
-                className={`flex-1 sm:flex-initial px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center space-x-1 ${
-                  answerLength === opt.id
-                    ? 'bg-white text-purpleBrand-700 shadow-sm border border-slate-200/60'
-                    : 'text-slate-500 hover:text-slate-800'
-                }`}
-                title={`${opt.label} (${opt.hint})`}
-              >
-                <span>{opt.label}</span>
-                <span className="text-[10px] font-semibold opacity-65 hidden md:inline">({opt.hint})</span>
-              </button>
-            ))}
+
+          {/* Answer Depth Selector */}
+          <div className="space-y-1.5">
+            <label className="flex items-center space-x-1.5 text-xs font-bold text-slate-700">
+              <Sliders className="w-3.5 h-3.5 text-purpleBrand-600" />
+              <span>Answer Depth Mode:</span>
+            </label>
+            <div className="inline-flex rounded-xl p-1 bg-slate-100 border border-slate-200/80 w-full">
+              {[
+                { id: 'short', label: 'Short', hint: '2M' },
+                { id: 'medium', label: 'Medium', hint: '5M' },
+                { id: 'detailed', label: 'Detailed', hint: '10-15M' },
+                { id: 'smart', label: 'Smart AI', hint: 'Auto' },
+              ].map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setAnswerLength(opt.id)}
+                  className={`flex-1 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center space-x-1 ${
+                    answerLength === opt.id
+                      ? 'bg-white text-purpleBrand-700 shadow-sm border border-slate-200/60'
+                      : 'text-slate-500 hover:text-slate-800'
+                  }`}
+                  title={`${opt.label} (${opt.hint})`}
+                >
+                  <span>{opt.label}</span>
+                  <span className="text-[10px] font-semibold opacity-65 hidden sm:inline">({opt.hint})</span>
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </div>
@@ -114,13 +185,13 @@ export default function QuestionsReview({
         <div>
           <span className="inline-flex items-center space-x-1.5 text-xs font-bold text-purpleBrand-200 uppercase tracking-wider mb-1">
             <Zap className="w-3.5 h-3.5" />
-            <span>Ready to Solve</span>
+            <span>Ready to Solve • {subject || 'General Academic'}</span>
           </span>
           <h4 className="text-lg sm:text-xl font-extrabold text-white">
             Generate Answers with Google Gemini
           </h4>
           <p className="text-xs text-sky-100 mt-1 max-w-lg">
-            Answers will be crafted with {answerLength.toUpperCase()} depth, complete with explanations, step-by-step logic, and code.
+            Answers will be crafted with {answerLength.toUpperCase()} depth, complete with intelligent question classification, step-by-step logic, and LaTeX formulas.
           </p>
         </div>
 

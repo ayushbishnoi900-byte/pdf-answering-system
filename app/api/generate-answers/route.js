@@ -6,28 +6,27 @@ export const dynamic = 'force-dynamic';
 export async function POST(req) {
   try {
     const body = await req.json().catch(() => ({}));
-    const { questions, length = 'detailed', apiKey } = body;
+    const { questions, length = 'detailed', apiKey, subject = 'General Academic' } = body;
 
     if (!questions || !Array.isArray(questions) || questions.length === 0) {
       return NextResponse.json({ error: 'Questions array is required.' }, { status: 400 });
     }
 
-    // Check if API key is present either in env or request body
     const effectiveKey = apiKey || process.env.GEMINI_API_KEY;
     if (!effectiveKey || effectiveKey === 'your_gemini_api_key_here') {
       return NextResponse.json(
         {
-          error: 'Gemini API key is missing. Please set GEMINI_API_KEY in your .env.local file or enter your API key in the top settings bar.',
+          error: 'Gemini API key is missing. Please set GEMINI_API_KEY in .env.local or enter it in the top settings bar.',
           requiresApiKey: true,
         },
         { status: 401 }
       );
     }
 
-    // Process questions in manageable batches (up to 5 per batch for optimal token management)
+    // Process questions in manageable batches of 5
     const BATCH_SIZE = 5;
     const allResults = [];
-    let modelUsedOverall = 'gemini-1.5-flash';
+    let modelUsedOverall = 'gemini-3.5-flash';
 
     for (let i = 0; i < questions.length; i += BATCH_SIZE) {
       const chunk = questions.slice(i, i + BATCH_SIZE);
@@ -35,25 +34,28 @@ export async function POST(req) {
         const { answers: chunkAnswers, modelUsed } = await generateAnswersBatch(
           chunk,
           length,
-          effectiveKey
+          effectiveKey,
+          subject
         );
         modelUsedOverall = modelUsed || modelUsedOverall;
 
-        // Map answers back ensuring consistent IDs and metadata
         chunk.forEach((q, chunkIdx) => {
           const overallIndex = i + chunkIdx;
-          const foundAnswerObj = chunkAnswers[chunkIdx] || chunkAnswers.find(
+          const found = chunkAnswers[chunkIdx] || chunkAnswers.find(
             (a) => a.question && q.toLowerCase().includes(a.question.toLowerCase().slice(0, 20))
           );
 
-          if (foundAnswerObj) {
+          if (found) {
             allResults.push({
               id: overallIndex + 1,
-              question_number: foundAnswerObj.question_number || String(overallIndex + 1),
-              question: foundAnswerObj.question || q,
-              answer: foundAnswerObj.answer,
-              answer_type: foundAnswerObj.answer_type || length,
+              question_number: found.question_number || String(overallIndex + 1),
+              question: found.question || q,
+              category: found.category || 'descriptive',
+              answer: found.answer,
+              answer_type: found.answer_type || length,
               modelUsed,
+              verified: found.verified ?? true,
+              verificationDetails: found.verificationDetails,
               status: 'success',
             });
           } else {
@@ -61,16 +63,17 @@ export async function POST(req) {
               id: overallIndex + 1,
               question_number: String(overallIndex + 1),
               question: q,
+              category: 'descriptive',
               answer: 'Unable to extract structured answer for this item.',
               answer_type: length,
               modelUsed,
+              verified: false,
               status: 'error',
             });
           }
         });
       } catch (chunkErr) {
         console.error(`Batch [${i}..${i + chunk.length}] generation error:`, chunkErr);
-        // If it's a rate limit error, propagate early so the client knows
         if (/rate limit|quota|429/i.test(chunkErr.message)) {
           return NextResponse.json(
             { error: chunkErr.message, isRateLimit: true },
@@ -78,13 +81,13 @@ export async function POST(req) {
           );
         }
 
-        // Otherwise record individual errors for the chunk
         chunk.forEach((q, chunkIdx) => {
           const overallIndex = i + chunkIdx;
           allResults.push({
             id: overallIndex + 1,
             question_number: String(overallIndex + 1),
             question: q,
+            category: 'descriptive',
             answer: `Failed to generate answer: ${chunkErr.message || 'Unknown error occurred'}`,
             answer_type: length,
             status: 'error',
@@ -99,6 +102,7 @@ export async function POST(req) {
       totalCount: allResults.length,
       successCount: allResults.filter((r) => r.status === 'success').length,
       modelUsed: modelUsedOverall,
+      subject,
     });
   } catch (error) {
     console.error('Generate Answers API Route Error:', error);
