@@ -21,11 +21,19 @@ function preprocessMath(content) {
       // Odd indices are fenced code blocks
       if (idx % 2 === 1) return part;
 
-      return part
+      let processed = part
         // Convert \[ ... \] to $$ ... $$
         .replace(/\\\[([\s\S]*?)\\\]/g, (_, expr) => `\n$$\n${expr.trim()}\n$$\n`)
         // Convert \( ... \) to $ ... $
         .replace(/\\\(([\s\S]*?)\\\)/g, (_, expr) => `$${expr.trim()}$`);
+
+      // Wrap standalone matrix / cases / aligned environments in $$ if not already delimited
+      processed = processed.replace(
+        /(?<!\$)\s*(\\begin\{(?:pmatrix|bmatrix|vmatrix|matrix|cases|aligned)\}[\s\S]*?\\end\{(?:pmatrix|bmatrix|vmatrix|matrix|cases|aligned)\})\s*(?!\$)/g,
+        '\n$$\n$1\n$$\n'
+      );
+
+      return processed;
     })
     .join('');
 }
