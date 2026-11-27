@@ -87,20 +87,22 @@ export default function QuestionsReview({
           </div>
           <div className="inline-flex rounded-2xl p-1 bg-slate-100 border border-slate-200/80 w-full sm:w-auto">
             {[
-              { id: 'short', label: 'Short' },
-              { id: 'medium', label: 'Medium' },
-              { id: 'detailed', label: 'Detailed' },
+              { id: 'short', label: 'Short', hint: '2 Marks' },
+              { id: 'medium', label: 'Medium', hint: '5 Marks' },
+              { id: 'detailed', label: 'Detailed', hint: '10-15M' },
             ].map((opt) => (
               <button
                 key={opt.id}
                 onClick={() => setAnswerLength(opt.id)}
-                className={`flex-1 sm:flex-initial px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                className={`flex-1 sm:flex-initial px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center space-x-1 ${
                   answerLength === opt.id
                     ? 'bg-white text-purpleBrand-700 shadow-sm border border-slate-200/60'
                     : 'text-slate-500 hover:text-slate-800'
                 }`}
+                title={`${opt.label} (${opt.hint})`}
               >
-                {opt.label}
+                <span>{opt.label}</span>
+                <span className="text-[10px] font-semibold opacity-65 hidden md:inline">({opt.hint})</span>
               </button>
             ))}
           </div>

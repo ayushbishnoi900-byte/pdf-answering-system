@@ -239,6 +239,62 @@ export default function Home() {
     }
   };
 
+  // Regenerate a single question's answer
+  const handleRegenerateSingle = async (itemIndex, targetLength) => {
+    const targetItem = answers[itemIndex];
+    if (!targetItem) return;
+
+    const lengthToUse = targetLength || targetItem.answer_type || answerLength;
+
+    try {
+      const res = await fetch('/api/regenerate-answer', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          question: targetItem.question,
+          question_number: targetItem.question_number,
+          length: lengthToUse,
+          apiKey: apiKey || undefined,
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        if (data.requiresApiKey) {
+          setIsApiKeyModalOpen(true);
+        }
+        throw new Error(data.error || 'Failed to regenerate answer.');
+      }
+
+      setAnswers((prev) =>
+        prev.map((ans, idx) =>
+          idx === itemIndex
+            ? {
+                ...ans,
+                answer: data.answer,
+                answer_type: data.answer_type || lengthToUse,
+                modelUsed: data.modelUsed || ans.modelUsed,
+                status: 'success',
+              }
+            : ans
+        )
+      );
+
+      setToast({
+        type: 'success',
+        message: `Regenerated answer for Question ${targetItem.question_number || itemIndex + 1}!`,
+      });
+    } catch (err) {
+      console.error(err);
+      setToast({
+        type: 'error',
+        message: err.message || 'Failed to regenerate answer.',
+        duration: 4500,
+      });
+    }
+  };
+
   const canGoToStep = (targetStep) => {
     if (targetStep === 1) return true;
     if (targetStep === 2) return questions.length > 0;
@@ -385,6 +441,7 @@ export default function Home() {
             totalQuestions={questions.length}
             answerLength={answerLength}
             onRegenerate={handleGenerateAnswers}
+            onRegenerateSingle={handleRegenerateSingle}
             onReset={handleReset}
             onShowToast={(t) => setToast(t)}
             isGenerating={isGenerating}
