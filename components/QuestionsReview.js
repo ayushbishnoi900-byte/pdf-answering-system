@@ -13,8 +13,17 @@ import {
   Check,
   Zap,
   GraduationCap,
-  Sparkle,
+  BookOpen,
+  RotateCcw,
+  CheckCircle2,
+  AlertTriangle,
+  FileText,
+  Bookmark,
+  Layers,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
+import PdfViewer from './PdfViewer';
 
 const ACADEMIC_SUBJECTS = [
   'Computer Science & AI',
@@ -27,8 +36,13 @@ const ACADEMIC_SUBJECTS = [
 ];
 
 export default function QuestionsReview({
+  file,
   questions,
   setQuestions,
+  documentTitle,
+  setDocumentTitle,
+  headings = [],
+  validation = null,
   answerLength,
   setAnswerLength,
   subject,
@@ -38,14 +52,33 @@ export default function QuestionsReview({
   isGenerating,
 }) {
   const [newQuestionText, setNewQuestionText] = useState('');
+  const [newQuestionPage, setNewQuestionPage] = useState(1);
   const [editingIndex, setEditingIndex] = useState(null);
   const [editText, setEditText] = useState('');
+  const [editNumber, setEditNumber] = useState('');
   const [isCustomSubject, setIsCustomSubject] = useState(false);
+
+  // Split-screen & Mobile tab state
+  const [showPdfViewer, setShowPdfViewer] = useState(true);
+  const [mobileTab, setMobileTab] = useState('review'); // 'viewer' | 'review'
+  const [viewerJumpPage, setViewerJumpPage] = useState(1);
+
+  // Original questions snapshot for "Restore Original" feature
+  const [originalQuestions] = useState([...questions]);
 
   const handleAddQuestion = (e) => {
     e.preventDefault();
     if (!newQuestionText.trim()) return;
-    setQuestions([...questions, newQuestionText.trim()]);
+
+    const nextId = questions.length + 1;
+    const newQ = {
+      id: nextId,
+      question_number: String(nextId),
+      question: newQuestionText.trim(),
+      source_page: parseInt(newQuestionPage, 10) || 1,
+    };
+
+    setQuestions([...questions, newQ]);
     setNewQuestionText('');
   };
 
@@ -55,13 +88,26 @@ export default function QuestionsReview({
 
   const startEdit = (index) => {
     setEditingIndex(index);
-    setEditText(questions[index]);
+    const item = questions[index];
+    setEditText(typeof item === 'string' ? item : item.question);
+    setEditNumber(typeof item === 'string' ? String(index + 1) : item.question_number || String(index + 1));
   };
 
   const saveEdit = (index) => {
     if (!editText.trim()) return;
     const updated = [...questions];
-    updated[index] = editText.trim();
+    const item = updated[index];
+
+    if (typeof item === 'string') {
+      updated[index] = editText.trim();
+    } else {
+      updated[index] = {
+        ...item,
+        question_number: editNumber.trim() || item.question_number,
+        question: editText.trim(),
+      };
+    }
+
     setQuestions(updated);
     setEditingIndex(null);
   };
@@ -69,257 +115,458 @@ export default function QuestionsReview({
   const cancelEdit = () => {
     setEditingIndex(null);
     setEditText('');
+    setEditNumber('');
+  };
+
+  const handleRestoreOriginal = () => {
+    setQuestions([...originalQuestions]);
+    setEditingIndex(null);
+  };
+
+  const handleJumpToPdfPage = (page) => {
+    setViewerJumpPage(page);
+    setShowPdfViewer(true);
+    setMobileTab('viewer');
   };
 
   return (
-    <div className="w-full max-w-4xl mx-auto space-y-6 animate-slide-up">
-      {/* Top Header & Settings bar */}
-      <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-100 shadow-sm space-y-5">
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-          <div className="flex items-center space-x-3.5">
-            <span className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-sky-50 to-purpleBrand-100 border border-purpleBrand-200 text-purpleBrand-600 flex items-center justify-center font-bold shadow-xs">
-              <ListOrdered className="w-5 h-5" />
-            </span>
-            <div>
-              <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 flex items-center space-x-2">
-                <span>Review Detected Questions</span>
-                <span className="px-3 py-0.5 rounded-full text-xs font-bold bg-gradient-to-r from-sky-50 to-purpleBrand-50 text-purpleBrand-700 border border-purpleBrand-200">
-                  {questions.length} questions
-                </span>
-              </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Inspect questions, configure academic subject discipline, and select answer depth.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Configuration Bar: Subject Selector & Answer Depth */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-slate-100">
-          {/* Subject Discipline */}
-          <div className="space-y-1.5">
-            <label className="flex items-center space-x-1.5 text-xs font-bold text-slate-700">
-              <GraduationCap className="w-3.5 h-3.5 text-purpleBrand-600" />
-              <span>Academic Subject:</span>
-            </label>
-            {!isCustomSubject ? (
-              <div className="flex items-center space-x-2">
-                <select
-                  value={subject}
-                  onChange={(e) => {
-                    if (e.target.value === 'CUSTOM') {
-                      setIsCustomSubject(true);
-                      setSubject('');
-                    } else {
-                      setSubject(e.target.value);
-                    }
-                  }}
-                  className="w-full px-3 py-2 rounded-xl text-xs font-semibold bg-slate-50 border border-slate-200 text-slate-800 focus:outline-none focus:ring-2 focus:ring-purpleBrand-500/20"
-                >
-                  {ACADEMIC_SUBJECTS.map((s) => (
-                    <option key={s} value={s}>
-                      {s}
-                    </option>
-                  ))}
-                  <option value="CUSTOM">+ Other / Custom Subject...</option>
-                </select>
-              </div>
-            ) : (
-              <div className="flex items-center space-x-1.5">
-                <input
-                  type="text"
-                  value={subject}
-                  onChange={(e) => setSubject(e.target.value)}
-                  placeholder="Enter custom subject (e.g. Organic Chemistry)"
-                  className="flex-1 px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-purpleBrand-300 text-slate-800 focus:outline-none focus:ring-2 focus:ring-purpleBrand-500/20"
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsCustomSubject(false);
-                    setSubject('General Academic');
-                  }}
-                  className="px-2.5 py-2 rounded-xl text-[11px] font-semibold text-slate-500 hover:bg-slate-100 border border-slate-200"
-                >
-                  Reset
-                </button>
-              </div>
-            )}
-          </div>
-
-          {/* Answer Depth Selector */}
-          <div className="space-y-1.5">
-            <label className="flex items-center space-x-1.5 text-xs font-bold text-slate-700">
-              <Sliders className="w-3.5 h-3.5 text-purpleBrand-600" />
-              <span>Answer Depth Mode:</span>
-            </label>
-            <div className="inline-flex rounded-xl p-1 bg-slate-100 border border-slate-200/80 w-full">
-              {[
-                { id: 'short', label: 'Short', hint: '2M' },
-                { id: 'medium', label: 'Medium', hint: '5M' },
-                { id: 'detailed', label: 'Detailed', hint: '10-15M' },
-                { id: 'smart', label: 'Smart AI', hint: 'Auto' },
-              ].map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setAnswerLength(opt.id)}
-                  className={`flex-1 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center space-x-1 ${
-                    answerLength === opt.id
-                      ? 'bg-white text-purpleBrand-700 shadow-sm border border-slate-200/60'
-                      : 'text-slate-500 hover:text-slate-800'
-                  }`}
-                  title={`${opt.label} (${opt.hint})`}
-                >
-                  <span>{opt.label}</span>
-                  <span className="text-[10px] font-semibold opacity-65 hidden sm:inline">({opt.hint})</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Prominent Generate Answers CTA banner */}
-      <div className="bg-gradient-to-r from-sky-500 via-indigo-600 to-purpleBrand-600 rounded-3xl p-6 sm:p-7 text-white shadow-glow-md flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div>
-          <span className="inline-flex items-center space-x-1.5 text-xs font-bold text-purpleBrand-200 uppercase tracking-wider mb-1">
-            <Zap className="w-3.5 h-3.5" />
-            <span>Ready to Solve • {subject || 'General Academic'}</span>
-          </span>
-          <h4 className="text-lg sm:text-xl font-extrabold text-white">
-            Generate Answers with Google Gemini
-          </h4>
-          <p className="text-xs text-sky-100 mt-1 max-w-lg">
-            Answers will be crafted with {answerLength.toUpperCase()} depth, complete with intelligent question classification, step-by-step logic, and LaTeX formulas.
-          </p>
-        </div>
-
+    <div className="w-full max-w-7xl mx-auto space-y-6 animate-slide-up">
+      {/* Mobile Tab Switcher */}
+      <div className="flex lg:hidden bg-slate-100 dark:bg-slate-900 p-1 rounded-2xl border border-slate-200 dark:border-slate-800">
         <button
-          onClick={onGenerateAnswers}
-          disabled={questions.length === 0 || isGenerating}
-          className="w-full sm:w-auto px-8 py-3.5 rounded-2xl text-sm font-extrabold bg-white text-purpleBrand-800 hover:bg-slate-50 shadow-lg hover:shadow-xl transition-all duration-300 flex items-center justify-center space-x-2.5 flex-shrink-0 group hover:scale-[1.03] disabled:opacity-50"
+          onClick={() => setMobileTab('review')}
+          className={`flex-1 py-2 text-xs font-bold rounded-xl transition flex items-center justify-center space-x-1.5 ${
+            mobileTab === 'review'
+              ? 'bg-white dark:bg-slate-800 text-purpleBrand-700 dark:text-purpleBrand-300 shadow-xs'
+              : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+          }`}
         >
-          <Sparkles className="w-4 h-4 text-purpleBrand-600 group-hover:rotate-12 transition-transform" />
-          <span>Generate Answers Now</span>
+          <ListOrdered className="w-4 h-4" />
+          <span>Review Questions ({questions.length})</span>
         </button>
-      </div>
 
-      {/* Questions List */}
-      <div className="space-y-3">
-        {questions.length === 0 ? (
-          <div className="bg-white rounded-3xl p-12 text-center border border-slate-100 shadow-sm">
-            <HelpCircle className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-            <h4 className="font-bold text-slate-800">No questions detected in this document</h4>
-            <p className="text-xs text-slate-500 mt-1 max-w-md mx-auto">
-              You can manually add questions below, or return to upload a different PDF.
-            </p>
-          </div>
-        ) : (
-          questions.map((q, idx) => (
-            <div
-              key={idx}
-              className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-100 hover:border-purpleBrand-300 transition-all shadow-sm group flex items-start justify-between gap-3 hover:shadow-card-hover"
-            >
-              <div className="flex items-start space-x-3.5 flex-1 min-w-0">
-                <span className="w-8 h-8 rounded-xl bg-gradient-to-tr from-sky-50 to-purpleBrand-50 border border-purpleBrand-200 text-purpleBrand-700 font-extrabold text-xs flex items-center justify-center flex-shrink-0 mt-0.5 shadow-xs">
-                  {idx + 1}
-                </span>
-
-                {editingIndex === idx ? (
-                  <div className="flex-1 space-y-2">
-                    <textarea
-                      value={editText}
-                      onChange={(e) => setEditText(e.target.value)}
-                      rows={2}
-                      className="w-full text-sm p-3 rounded-xl border border-purpleBrand-400 focus:outline-none focus:ring-2 focus:ring-purpleBrand-500/20 text-slate-800 font-medium"
-                    />
-                    <div className="flex items-center space-x-2">
-                      <button
-                        onClick={() => saveEdit(idx)}
-                        className="px-3 py-1.5 rounded-xl bg-purpleBrand-600 text-white text-xs font-bold flex items-center space-x-1 shadow-xs"
-                      >
-                        <Check className="w-3.5 h-3.5" />
-                        <span>Save</span>
-                      </button>
-                      <button
-                        onClick={cancelEdit}
-                        className="px-3 py-1.5 rounded-xl text-slate-500 hover:bg-slate-100 text-xs font-semibold"
-                      >
-                        Cancel
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                  <p className="text-sm font-bold text-slate-800 leading-relaxed pt-1 flex-1">
-                    {q}
-                  </p>
-                )}
-              </div>
-
-              {editingIndex !== idx && (
-                <div className="flex items-center space-x-1 opacity-90 sm:opacity-0 group-hover:opacity-100 transition-opacity">
-                  <button
-                    onClick={() => startEdit(idx)}
-                    className="p-2 rounded-xl text-slate-400 hover:text-purpleBrand-600 hover:bg-purpleBrand-50 transition"
-                    title="Edit question text"
-                  >
-                    <Edit2 className="w-4 h-4" />
-                  </button>
-                  <button
-                    onClick={() => handleRemoveQuestion(idx)}
-                    className="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
-                    title="Delete question"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
-              )}
-            </div>
-          ))
+        {file && (
+          <button
+            onClick={() => setMobileTab('viewer')}
+            className={`flex-1 py-2 text-xs font-bold rounded-xl transition flex items-center justify-center space-x-1.5 ${
+              mobileTab === 'viewer'
+                ? 'bg-white dark:bg-slate-800 text-purpleBrand-700 dark:text-purpleBrand-300 shadow-xs'
+                : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+            }`}
+          >
+            <FileText className="w-4 h-4" />
+            <span>PDF Preview</span>
+          </button>
         )}
       </div>
 
-      {/* Add Custom Question Form */}
-      <form
-        onSubmit={handleAddQuestion}
-        className="bg-white rounded-2xl p-3 border border-dashed border-purpleBrand-200 flex items-center gap-2 shadow-xs"
-      >
-        <input
-          type="text"
-          value={newQuestionText}
-          onChange={(e) => setNewQuestionText(e.target.value)}
-          placeholder="Add another question manually..."
-          className="flex-1 px-3 py-2 text-sm bg-transparent border-none focus:outline-none text-slate-700 placeholder-slate-400"
-        />
-        <button
-          type="submit"
-          disabled={!newQuestionText.trim()}
-          className="px-4 py-2 rounded-xl bg-purpleBrand-50 text-purpleBrand-700 hover:bg-purpleBrand-100 text-xs font-bold flex items-center space-x-1 disabled:opacity-40 transition shadow-xs"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Add</span>
-        </button>
-      </form>
+      {/* Main Split Layout: Left PDF Viewer | Right Review Panel */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Left Side: Built-in PDF Viewer (Desktop split or Mobile viewer tab) */}
+        {file && (
+          <div
+            className={`${
+              showPdfViewer ? 'lg:col-span-5' : 'hidden'
+            } ${
+              mobileTab === 'viewer' ? 'block' : 'hidden lg:block'
+            } transition-all`}
+          >
+            <div className="sticky top-20 space-y-3">
+              <div className="flex items-center justify-between px-1">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center space-x-1.5">
+                  <FileText className="w-3.5 h-3.5 text-purpleBrand-500" />
+                  <span>Original Document Preview</span>
+                </span>
+                <button
+                  onClick={() => setShowPdfViewer(false)}
+                  className="hidden lg:flex items-center space-x-1 text-[11px] font-semibold text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                  title="Collapse PDF Viewer"
+                >
+                  <EyeOff className="w-3.5 h-3.5" />
+                  <span>Hide Viewer</span>
+                </button>
+              </div>
 
-      {/* Action Navigation */}
-      <div className="flex items-center justify-between pt-4">
-        <button
-          onClick={onBackToUpload}
-          className="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition flex items-center space-x-2"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Upload Another PDF</span>
-        </button>
+              <PdfViewer
+                file={file}
+                jumpToPage={viewerJumpPage}
+                className="w-full"
+              />
+            </div>
+          </div>
+        )}
 
-        <button
-          onClick={onGenerateAnswers}
-          disabled={questions.length === 0 || isGenerating}
-          className="px-7 py-3 rounded-2xl text-xs sm:text-sm font-extrabold text-white bg-gradient-to-r from-sky-500 via-indigo-600 to-purpleBrand-600 hover:from-sky-600 hover:via-indigo-700 hover:to-purpleBrand-700 shadow-glow-sm hover:shadow-glow-md flex items-center space-x-2 disabled:opacity-50 transition-all hover:scale-[1.02]"
+        {/* Right Side: Questions Review & Structure Outline */}
+        <div
+          className={`${
+            file && showPdfViewer ? 'lg:col-span-7' : 'lg:col-span-12'
+          } ${
+            mobileTab === 'review' ? 'block' : 'hidden lg:block'
+          } space-y-5 transition-all`}
         >
-          <Sparkles className="w-4 h-4 text-purpleBrand-200" />
-          <span>Generate Answers with Gemini</span>
-        </button>
+          {/* Header Card: Document Title, Validation & Settings */}
+          <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-7 border border-slate-100 dark:border-slate-800 shadow-sm space-y-5">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+              <div className="flex items-center space-x-3.5">
+                <span className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-sky-50 to-purpleBrand-100 dark:from-slate-800 dark:to-purpleBrand-950/80 border border-purpleBrand-200 dark:border-purpleBrand-800 text-purpleBrand-600 dark:text-purpleBrand-400 flex items-center justify-center font-bold shadow-xs">
+                  <ListOrdered className="w-5 h-5" />
+                </span>
+                <div>
+                  <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white flex items-center space-x-2">
+                    <span>Review Extracted Content</span>
+                    <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-purpleBrand-50 dark:bg-purpleBrand-950/60 text-purpleBrand-700 dark:text-purpleBrand-300 border border-purpleBrand-200 dark:border-purpleBrand-800">
+                      {questions.length} Questions
+                    </span>
+                  </h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    Verify headings and question numbering before sending to Google Gemini.
+                  </p>
+                </div>
+              </div>
+
+              {/* Toggle Split PDF Viewer Button on Desktop */}
+              {file && !showPdfViewer && (
+                <button
+                  onClick={() => setShowPdfViewer(true)}
+                  className="px-3 py-1.5 rounded-xl bg-purpleBrand-50 dark:bg-purpleBrand-950/60 text-purpleBrand-700 dark:text-purpleBrand-300 border border-purpleBrand-200 dark:border-purpleBrand-800 text-xs font-semibold flex items-center space-x-1.5 hover:bg-purpleBrand-100 transition"
+                >
+                  <Eye className="w-3.5 h-3.5" />
+                  <span>Show PDF Viewer</span>
+                </button>
+              )}
+            </div>
+
+            {/* Document Title Banner */}
+            <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 flex items-center space-x-2.5">
+              <Bookmark className="w-4 h-4 text-purpleBrand-500 flex-shrink-0" />
+              <div className="flex-1 min-w-0">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                  Document Title
+                </span>
+                <input
+                  type="text"
+                  value={documentTitle || ''}
+                  onChange={(e) => setDocumentTitle?.(e.target.value)}
+                  placeholder="Enter Document / Exam Title..."
+                  className="w-full text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 bg-transparent border-none focus:outline-none p-0 truncate"
+                />
+              </div>
+            </div>
+
+            {/* Detected Headings / Structure Outline */}
+            {headings && headings.length > 0 && (
+              <div className="space-y-1.5">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center space-x-1">
+                  <Layers className="w-3 h-3 text-sky-500" />
+                  <span>Detected Headings &amp; Sections:</span>
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {headings.slice(0, 6).map((h, hIdx) => (
+                    <span
+                      key={hIdx}
+                      className="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/70 dark:border-slate-700/70 flex items-center space-x-1"
+                    >
+                      <span className="text-purpleBrand-600 dark:text-purpleBrand-400 font-bold">#</span>
+                      <span className="truncate max-w-[160px]">{h.title}</span>
+                      {h.page && (
+                        <span className="text-[9px] text-slate-400 opacity-80">(P.{h.page})</span>
+                      )}
+                    </span>
+                  ))}
+                  {headings.length > 6 && (
+                    <span className="px-2 py-1 text-[11px] font-medium text-slate-400">
+                      +{headings.length - 6} more
+                    </span>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Extraction Validation Health Banner */}
+            {validation && (
+              <div
+                className={`p-3 rounded-2xl text-xs flex items-start space-x-2.5 border ${
+                  validation.isContinuous && validation.warnings.length === 0
+                    ? 'bg-emerald-50/80 dark:bg-emerald-950/30 text-emerald-900 dark:text-emerald-200 border-emerald-200 dark:border-emerald-800/60'
+                    : 'bg-amber-50/80 dark:bg-amber-950/30 text-amber-900 dark:text-amber-200 border-amber-200 dark:border-amber-800/60'
+                }`}
+              >
+                {validation.isContinuous && validation.warnings.length === 0 ? (
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0 mt-0.5" />
+                ) : (
+                  <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+                )}
+                <div className="flex-1 leading-relaxed">
+                  <span className="font-bold">Extraction Health Check: </span>
+                  <span>{validation.summary}</span>
+                </div>
+              </div>
+            )}
+
+            {/* Subject Selector & Depth Controls */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-3 border-t border-slate-100 dark:border-slate-800">
+              <div className="space-y-1">
+                <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300 flex items-center space-x-1">
+                  <GraduationCap className="w-3.5 h-3.5 text-purpleBrand-500" />
+                  <span>Academic Subject:</span>
+                </label>
+                {!isCustomSubject ? (
+                  <select
+                    value={subject}
+                    onChange={(e) => {
+                      if (e.target.value === 'CUSTOM') {
+                        setIsCustomSubject(true);
+                        setSubject('');
+                      } else {
+                        setSubject(e.target.value);
+                      }
+                    }}
+                    className="w-full px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none"
+                  >
+                    {ACADEMIC_SUBJECTS.map((s) => (
+                      <option key={s} value={s}>
+                        {s}
+                      </option>
+                    ))}
+                    <option value="CUSTOM">+ Custom Subject...</option>
+                  </select>
+                ) : (
+                  <div className="flex items-center space-x-1">
+                    <input
+                      type="text"
+                      value={subject}
+                      onChange={(e) => setSubject(e.target.value)}
+                      placeholder="e.g. Organic Chemistry"
+                      className="flex-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 border border-purpleBrand-300 text-slate-800 dark:text-slate-100 focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsCustomSubject(false);
+                        setSubject('General Academic');
+                      }}
+                      className="px-2 py-1.5 rounded-xl text-[10px] font-semibold text-slate-500 hover:bg-slate-100 border border-slate-200"
+                    >
+                      Reset
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300 flex items-center space-x-1">
+                  <Sliders className="w-3.5 h-3.5 text-purpleBrand-500" />
+                  <span>Answer Depth:</span>
+                </label>
+                <div className="inline-flex rounded-xl p-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 w-full">
+                  {[
+                    { id: 'short', label: 'Short (2M)' },
+                    { id: 'medium', label: 'Medium (5M)' },
+                    { id: 'detailed', label: 'Detailed (10M)' },
+                    { id: 'smart', label: 'Smart AI' },
+                  ].map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setAnswerLength(opt.id)}
+                      className={`flex-1 py-1 rounded-lg text-[11px] font-bold transition ${
+                        answerLength === opt.id
+                          ? 'bg-white dark:bg-slate-900 text-purpleBrand-700 dark:text-purpleBrand-300 shadow-xs'
+                          : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Prominent Confirm & Generate Action Banner */}
+          <div className="bg-gradient-to-r from-sky-500 via-indigo-600 to-purpleBrand-600 rounded-3xl p-5 sm:p-6 text-white shadow-glow-md flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div>
+              <span className="inline-flex items-center space-x-1.5 text-[11px] font-bold text-purpleBrand-200 uppercase tracking-wider mb-1">
+                <Zap className="w-3.5 h-3.5" />
+                <span>Ready to Solve • {subject || 'General Academic'}</span>
+              </span>
+              <h4 className="text-base sm:text-lg font-extrabold text-white">
+                Confirm Questions &amp; Generate Answers
+              </h4>
+              <p className="text-xs text-sky-100 mt-0.5">
+                AI will solve {questions.length} questions in {answerLength.toUpperCase()} mode with LaTeX math and tables.
+              </p>
+            </div>
+
+            <div className="flex items-center space-x-2 w-full sm:w-auto">
+              <button
+                onClick={handleRestoreOriginal}
+                className="px-3.5 py-3 rounded-2xl text-xs font-bold text-sky-100 hover:bg-white/10 transition border border-white/20"
+                title="Revert all edits to original extracted state"
+              >
+                <RotateCcw className="w-3.5 h-3.5 inline mr-1" />
+                <span>Reset</span>
+              </button>
+
+              <button
+                onClick={onGenerateAnswers}
+                disabled={questions.length === 0 || isGenerating}
+                className="flex-1 sm:flex-initial px-7 py-3 rounded-2xl text-xs sm:text-sm font-extrabold bg-white text-purpleBrand-800 hover:bg-slate-50 shadow-lg hover:shadow-xl transition-all duration-300 flex items-center justify-center space-x-2 disabled:opacity-50 hover:scale-[1.02]"
+              >
+                <Sparkles className="w-4 h-4 text-purpleBrand-600" />
+                <span>Confirm &amp; Generate</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Extracted Questions List with Page Badges & Inline Editing */}
+          <div className="space-y-3">
+            {questions.map((item, idx) => {
+              const qText = typeof item === 'string' ? item : item.question;
+              const qNum = typeof item === 'string' ? String(idx + 1) : item.question_number || String(idx + 1);
+              const sourcePage = typeof item === 'string' ? 1 : item.source_page || 1;
+              const isEditing = editingIndex === idx;
+
+              return (
+                <div
+                  key={idx}
+                  className="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-100 dark:border-slate-800 hover:border-purpleBrand-300 dark:hover:border-purpleBrand-700 transition shadow-xs group"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-start space-x-3 flex-1 min-w-0">
+                      <span className="w-8 h-8 rounded-xl bg-gradient-to-tr from-sky-50 to-purpleBrand-50 dark:from-slate-800 dark:to-purpleBrand-950/80 border border-purpleBrand-200 dark:border-purpleBrand-800 text-purpleBrand-700 dark:text-purpleBrand-300 font-extrabold text-xs flex items-center justify-center flex-shrink-0 mt-0.5 shadow-xs">
+                        {qNum}
+                      </span>
+
+                      {isEditing ? (
+                        <div className="flex-1 space-y-2">
+                          <div className="flex items-center space-x-2">
+                            <label className="text-[11px] font-bold text-slate-500">Q#:</label>
+                            <input
+                              type="text"
+                              value={editNumber}
+                              onChange={(e) => setEditNumber(e.target.value)}
+                              className="w-16 px-2 py-1 rounded-lg text-xs font-bold border border-purpleBrand-300 dark:bg-slate-800 dark:text-white"
+                            />
+                          </div>
+                          <textarea
+                            value={editText}
+                            onChange={(e) => setEditText(e.target.value)}
+                            rows={3}
+                            className="w-full text-xs sm:text-sm p-3 rounded-xl border border-purpleBrand-400 focus:outline-none focus:ring-2 focus:ring-purpleBrand-500/20 text-slate-800 dark:text-white bg-slate-50 dark:bg-slate-800"
+                          />
+                          <div className="flex items-center space-x-2">
+                            <button
+                              onClick={() => saveEdit(idx)}
+                              className="px-3 py-1.5 rounded-xl bg-purpleBrand-600 text-white text-xs font-bold flex items-center space-x-1"
+                            >
+                              <Check className="w-3.5 h-3.5" />
+                              <span>Save Edit</span>
+                            </button>
+                            <button
+                              onClick={cancelEdit}
+                              className="px-3 py-1.5 rounded-xl text-slate-500 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center space-x-2 mb-1">
+                            <button
+                              type="button"
+                              onClick={() => handleJumpToPdfPage(sourcePage)}
+                              className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 hover:bg-sky-100 transition flex items-center space-x-1"
+                              title="Click to view this page in the PDF Viewer"
+                            >
+                              <FileText className="w-2.5 h-2.5" />
+                              <span>Page {sourcePage}</span>
+                            </button>
+                          </div>
+                          <p className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 leading-relaxed">
+                            {qText}
+                          </p>
+                        </div>
+                      )}
+                    </div>
+
+                    {!isEditing && (
+                      <div className="flex items-center space-x-1 flex-shrink-0">
+                        <button
+                          onClick={() => startEdit(idx)}
+                          className="p-1.5 rounded-xl text-slate-400 hover:text-purpleBrand-600 hover:bg-purpleBrand-50 dark:hover:bg-slate-800 transition"
+                          title="Edit question text and number"
+                        >
+                          <Edit2 className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          onClick={() => handleRemoveQuestion(idx)}
+                          className="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-slate-800 transition"
+                          title="Delete this question"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Add Missing Question Form */}
+          <form
+            onSubmit={handleAddQuestion}
+            className="bg-white dark:bg-slate-900 rounded-2xl p-3 border border-dashed border-purpleBrand-200 dark:border-purpleBrand-800/80 flex flex-col sm:flex-row items-center gap-2"
+          >
+            <input
+              type="text"
+              value={newQuestionText}
+              onChange={(e) => setNewQuestionText(e.target.value)}
+              placeholder="Add missing question manually..."
+              className="flex-1 px-3 py-2 text-xs sm:text-sm bg-transparent border-none focus:outline-none text-slate-700 dark:text-slate-200 placeholder-slate-400 w-full"
+            />
+            <div className="flex items-center space-x-2 self-end sm:self-auto">
+              <span className="text-[11px] text-slate-400 font-semibold">Page:</span>
+              <input
+                type="number"
+                min={1}
+                value={newQuestionPage}
+                onChange={(e) => setNewQuestionPage(e.target.value)}
+                className="w-14 px-2 py-1 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100"
+              />
+              <button
+                type="submit"
+                disabled={!newQuestionText.trim()}
+                className="px-4 py-2 rounded-xl bg-purpleBrand-50 dark:bg-purpleBrand-950/60 text-purpleBrand-700 dark:text-purpleBrand-300 hover:bg-purpleBrand-100 text-xs font-bold flex items-center space-x-1 disabled:opacity-40 transition"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Add</span>
+              </button>
+            </div>
+          </form>
+
+          {/* Action Bottom Bar */}
+          <div className="flex items-center justify-between pt-2">
+            <button
+              onClick={onBackToUpload}
+              className="px-4 py-2.5 rounded-2xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center space-x-2"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>Upload Different PDF</span>
+            </button>
+
+            <button
+              onClick={onGenerateAnswers}
+              disabled={questions.length === 0 || isGenerating}
+              className="px-7 py-3 rounded-2xl text-xs sm:text-sm font-extrabold text-white bg-gradient-to-r from-sky-500 via-indigo-600 to-purpleBrand-600 hover:from-sky-600 hover:via-indigo-700 hover:to-purpleBrand-700 shadow-glow-sm hover:shadow-glow-md flex items-center space-x-2 disabled:opacity-50 transition-all hover:scale-[1.02]"
+            >
+              <Sparkles className="w-4 h-4 text-purpleBrand-200" />
+              <span>Confirm &amp; Generate Answers</span>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );

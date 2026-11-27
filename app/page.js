@@ -26,6 +26,10 @@ export default function Home() {
   const [answers, setAnswers] = useState([]);
   const [answerLength, setAnswerLength] = useState('detailed');
   const [subject, setSubject] = useState('Computer Science & AI');
+  const [documentTitle, setDocumentTitle] = useState('Examination Question Paper');
+  const [headings, setHeadings] = useState([]);
+  const [validation, setValidation] = useState(null);
+  const [pagesData, setPagesData] = useState([]);
 
   // Loading states
   const [isExtracting, setIsExtracting] = useState(false);
@@ -85,6 +89,10 @@ export default function Home() {
     setDocNotice(null);
     setAnswers([]);
     setQuestions([]);
+    setHeadings([]);
+    setValidation(null);
+    setPagesData([]);
+    setDocumentTitle(uploadedFile.name.replace(/\.[^/.]+$/, ''));
     setExtractedText('');
     setNumPages(null);
     setToast({ type: 'info', message: `Selected ${uploadedFile.name}` });
@@ -100,11 +108,12 @@ export default function Home() {
 
     try {
       // Step A: Extract raw text from PDF (with live OCR progress)
-      const { text, numPages: pages, isOcr } = await extractTextFromPdf(file, (p) => {
+      const { text, numPages: pages, pagesData: pData, isOcr } = await extractTextFromPdf(file, (p) => {
         setProgressStatus(p.message || 'Processing document...');
       });
       setExtractedText(text);
       setNumPages(pages);
+      setPagesData(pData || []);
 
       setProgressStatus('Identifying, structuring, and categorizing individual questions...');
 
@@ -114,6 +123,7 @@ export default function Home() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           text,
+          pagesData: pData || [],
           apiKey: apiKey || undefined,
         }),
       });
@@ -130,6 +140,9 @@ export default function Home() {
       }
 
       setQuestions(extractedQuestions);
+      setDocumentTitle(data.documentTitle || file.name.replace(/\.[^/.]+$/, ''));
+      setHeadings(data.headings || []);
+      setValidation(data.validation || null);
       setStep(2);
 
       setToast({
@@ -204,12 +217,15 @@ export default function Home() {
     setIsGenerating(true);
     setProgressStatus(`Generating educational answers with Google Gemini (${questions.length} questions, ${subject}, ${answerLength} depth)...`);
 
+    // Extract clean question strings if items are structured objects
+    const questionTexts = questions.map((q) => (typeof q === 'string' ? q : q.question));
+
     try {
       const res = await fetch('/api/generate-answers', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          questions,
+          questions: questionTexts,
           length: answerLength,
           apiKey: apiKey || undefined,
           subject,
@@ -327,6 +343,10 @@ export default function Home() {
     setExtractedText('');
     setQuestions([]);
     setAnswers([]);
+    setHeadings([]);
+    setValidation(null);
+    setPagesData([]);
+    setDocumentTitle('Examination Question Paper');
     setDocNotice(null);
     setStep(1);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -342,7 +362,7 @@ export default function Home() {
   const hasEffectiveKey = Boolean(apiKey || hasServerKey);
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-slate-800 bg-grid-pattern relative selection:bg-purpleBrand-500 selection:text-white">
+    <div className="min-h-screen flex flex-col bg-white dark:bg-[#090d16] text-slate-800 dark:text-slate-100 bg-grid-pattern relative selection:bg-purpleBrand-500 selection:text-white transition-colors duration-200">
       {/* Top Navbar */}
       <Navbar
         hasApiKey={hasEffectiveKey}
@@ -372,16 +392,16 @@ export default function Home() {
 
         {/* Loading Overlay / Progress Indicator */}
         {(isExtracting || isGenerating) && (
-          <div className="max-w-2xl mx-auto mb-10 bg-white/95 backdrop-blur-md rounded-3xl p-8 border border-purpleBrand-100 shadow-glow-md text-center animate-slide-up">
-            <div className="w-16 h-16 mx-auto mb-4 rounded-3xl bg-gradient-to-tr from-sky-50 via-purpleBrand-50 to-indigo-50 border border-purpleBrand-200 text-purpleBrand-600 flex items-center justify-center shadow-xs">
+          <div className="max-w-2xl mx-auto mb-10 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-3xl p-8 border border-purpleBrand-100 dark:border-purpleBrand-900/50 shadow-glow-md text-center animate-slide-up">
+            <div className="w-16 h-16 mx-auto mb-4 rounded-3xl bg-gradient-to-tr from-sky-50 via-purpleBrand-50 to-indigo-50 dark:from-slate-800 dark:via-purpleBrand-950/60 dark:to-slate-800 border border-purpleBrand-200 dark:border-purpleBrand-800 text-purpleBrand-600 dark:text-purpleBrand-400 flex items-center justify-center shadow-xs">
               <Loader2 className="w-8 h-8 animate-spin" />
             </div>
-            <h3 className="text-xl font-extrabold text-slate-900 tracking-tight">
+            <h3 className="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">
               {isExtracting ? 'Analyzing Document & Extracting Questions' : 'Generating AI Answers with Google Gemini'}
             </h3>
-            <p className="text-xs text-slate-500 mt-1.5 mb-5">{progressStatus}</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 mb-5">{progressStatus}</p>
 
-            <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden p-0.5 border border-slate-200/60">
+            <div className="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden p-0.5 border border-slate-200/60 dark:border-slate-700">
               <div className="h-full bg-gradient-to-r from-sky-500 via-indigo-500 to-purpleBrand-600 rounded-full shimmer-effect w-full" />
             </div>
           </div>
@@ -389,16 +409,16 @@ export default function Home() {
 
         {/* Scanned Image / Empty PDF Notice */}
         {docNotice && step === 1 && (
-          <div className="max-w-4xl mx-auto mb-6 p-6 rounded-3xl bg-amber-50/90 border border-amber-200 text-amber-900 shadow-sm animate-slide-up">
+          <div className="max-w-4xl mx-auto mb-6 p-6 rounded-3xl bg-amber-50/90 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200 shadow-sm animate-slide-up">
             <div className="flex items-start space-x-3.5">
-              <AlertTriangle className="w-6 h-6 text-amber-600 flex-shrink-0 mt-0.5" />
+              <AlertTriangle className="w-6 h-6 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
               <div className="flex-1">
-                <h4 className="text-sm font-bold text-amber-950 mb-1">
+                <h4 className="text-sm font-bold text-amber-950 dark:text-amber-100 mb-1">
                   {docNotice.isScanned
                     ? 'Scanned Image PDF Detected'
                     : 'Document Notice'}
                 </h4>
-                <p className="text-xs text-amber-800 leading-relaxed">
+                <p className="text-xs text-amber-800 dark:text-amber-300 leading-relaxed">
                   {docNotice.message}
                 </p>
                 <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -410,7 +430,7 @@ export default function Home() {
                   </button>
                   <button
                     onClick={handleFileRemove}
-                    className="px-4 py-2 rounded-xl bg-white hover:bg-amber-100/60 border border-amber-300 text-amber-900 text-xs font-semibold transition"
+                    className="px-4 py-2 rounded-xl bg-white dark:bg-slate-900 hover:bg-amber-100/60 dark:hover:bg-amber-950/60 border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 text-xs font-semibold transition"
                   >
                     Upload Another PDF
                   </button>
@@ -440,11 +460,16 @@ export default function Home() {
           </div>
         )}
 
-        {/* Step 2: Review Extracted Questions */}
+        {/* Step 2: Review Extracted Questions & Document Structure */}
         {step === 2 && (
           <QuestionsReview
+            file={file}
             questions={questions}
             setQuestions={setQuestions}
+            documentTitle={documentTitle}
+            setDocumentTitle={setDocumentTitle}
+            headings={headings}
+            validation={validation}
             answerLength={answerLength}
             setAnswerLength={setAnswerLength}
             subject={subject}
@@ -462,6 +487,7 @@ export default function Home() {
             totalQuestions={questions.length}
             answerLength={answerLength}
             subject={subject}
+            documentTitle={documentTitle}
             onRegenerate={handleGenerateAnswers}
             onRegenerateSingle={handleRegenerateSingle}
             onUpdateAnswer={handleUpdateAnswer}

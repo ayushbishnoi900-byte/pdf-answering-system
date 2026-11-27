@@ -1,7 +1,17 @@
 'use client';
 
-import React, { useState } from 'react';
-import { Sparkles, Key, FileText, CheckCircle2, AlertCircle, Menu, X, HelpCircle, Info } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import {
+  Sparkles,
+  Key,
+  FileText,
+  CheckCircle2,
+  AlertCircle,
+  Menu,
+  X,
+  Sun,
+  Moon,
+} from 'lucide-react';
 
 export default function Navbar({
   hasApiKey,
@@ -11,9 +21,28 @@ export default function Navbar({
   onNavigateHowItWorks,
 }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isDark, setIsDark] = useState(false);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      setIsDark(document.documentElement.classList.contains('dark'));
+    }
+  }, []);
+
+  const toggleTheme = () => {
+    const nextDark = !isDark;
+    setIsDark(nextDark);
+    if (nextDark) {
+      document.documentElement.classList.add('dark');
+      localStorage.setItem('theme', 'dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+      localStorage.setItem('theme', 'light');
+    }
+  };
 
   return (
-    <header className="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-slate-100 shadow-sm transition-all">
+    <header className="sticky top-0 z-40 bg-white/80 dark:bg-slate-950/80 backdrop-blur-md border-b border-slate-100 dark:border-slate-800/80 shadow-xs transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-18 py-3.5">
           {/* Logo: PDF AI */}
@@ -26,47 +55,62 @@ export default function Navbar({
             </div>
             <div>
               <div className="flex items-center space-x-2">
-                <span className="font-extrabold text-xl tracking-tight text-slate-900 group-hover:text-indigo-600 transition-colors">
+                <span className="font-extrabold text-xl tracking-tight text-slate-900 dark:text-white group-hover:text-indigo-600 transition-colors">
                   PDF <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-500 to-purple-600">AI</span>
                 </span>
-                <span className="inline-flex items-center px-2 py-0.5 text-[10px] font-bold rounded-full bg-gradient-to-r from-sky-50 to-purple-50 text-purple-700 border border-purple-200/60 shadow-xs">
+                <span className="inline-flex items-center px-2 py-0.5 text-[10px] font-bold rounded-full bg-gradient-to-r from-sky-50 to-purple-50 dark:from-slate-800 dark:to-purpleBrand-950/60 text-purpleBrand-700 dark:text-purpleBrand-300 border border-purpleBrand-200/60 dark:border-purpleBrand-700/60 shadow-xs">
                   <Sparkles className="w-2.5 h-2.5 mr-1 text-purple-500" />
-                  SaaS v1.0
+                  Pro v2.0
                 </span>
               </div>
             </div>
           </div>
 
-          {/* Desktop Navigation Links: Home, How It Works, About */}
+          {/* Desktop Navigation Links */}
           <nav className="hidden md:flex items-center space-x-1 lg:space-x-2">
             <button
               onClick={onNavigateHome}
-              className="px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors"
+              className="px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors"
             >
               Home
             </button>
             <button
               onClick={onNavigateHowItWorks}
-              className="px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors"
+              className="px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors"
             >
               How It Works
             </button>
             <button
               onClick={onOpenAbout}
-              className="px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors"
+              className="px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors"
             >
               About
             </button>
           </nav>
 
-          {/* Right Action: Gemini API Key & Mobile Toggle */}
-          <div className="flex items-center space-x-3">
+          {/* Right Action: Theme Toggle & API Key & Mobile Toggle */}
+          <div className="flex items-center space-x-2.5">
+            {/* Theme Toggle Button */}
+            <button
+              onClick={toggleTheme}
+              className="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-900 border border-slate-200/70 dark:border-slate-800 transition"
+              title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              aria-label="Toggle theme"
+            >
+              {isDark ? (
+                <Sun className="w-4 h-4 text-amber-400" />
+              ) : (
+                <Moon className="w-4 h-4 text-purpleBrand-600" />
+              )}
+            </button>
+
+            {/* API Key Modal Button */}
             <button
               onClick={onOpenApiKeyModal}
               className={`flex items-center space-x-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-300 border ${
                 hasApiKey
-                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200/80 hover:bg-emerald-100/70 shadow-xs'
-                  : 'bg-gradient-to-r from-amber-50 to-orange-50 text-amber-800 border-amber-200 hover:border-amber-300 animate-pulse-subtle shadow-xs'
+                  ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-800/80 hover:bg-emerald-100/70 shadow-xs'
+                  : 'bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-950/30 dark:to-orange-950/30 text-amber-800 dark:text-amber-200 border-amber-200 dark:border-amber-800 hover:border-amber-300 animate-pulse-subtle shadow-xs'
               }`}
               title="Configure Google Gemini API Key"
             >
@@ -76,16 +120,16 @@ export default function Navbar({
               </span>
               <span className="sm:hidden">API</span>
               {hasApiKey ? (
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
               ) : (
-                <AlertCircle className="w-3.5 h-3.5 text-amber-600" />
+                <AlertCircle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
               )}
             </button>
 
             {/* Mobile hamburger menu */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100 transition"
+              className="md:hidden p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-900 transition"
               aria-label="Toggle menu"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -95,13 +139,13 @@ export default function Navbar({
 
         {/* Mobile Dropdown Menu */}
         {mobileMenuOpen && (
-          <div className="md:hidden py-3 px-2 border-t border-slate-100 bg-white/95 backdrop-blur-md rounded-b-2xl shadow-lg space-y-1 animate-slide-up">
+          <div className="md:hidden py-3 px-2 border-t border-slate-100 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md rounded-b-2xl shadow-lg space-y-1 animate-slide-up">
             <button
               onClick={() => {
                 onNavigateHome();
                 setMobileMenuOpen(false);
               }}
-              className="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              className="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-900"
             >
               Home
             </button>
@@ -110,7 +154,7 @@ export default function Navbar({
                 onNavigateHowItWorks();
                 setMobileMenuOpen(false);
               }}
-              className="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              className="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-900"
             >
               How It Works
             </button>
@@ -119,7 +163,7 @@ export default function Navbar({
                 onOpenAbout();
                 setMobileMenuOpen(false);
               }}
-              className="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              className="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-900"
             >
               About
             </button>

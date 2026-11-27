@@ -96,8 +96,8 @@ export default function FileUpload({
           onClick={() => inputRef.current?.click()}
           className={`relative border-2 border-dashed rounded-3xl p-10 sm:p-16 text-center cursor-pointer transition-all duration-300 group overflow-hidden ${
             isDragOver
-              ? 'border-purpleBrand-500 bg-gradient-to-b from-sky-50/60 to-purpleBrand-50/60 scale-[1.01] shadow-glow-md'
-              : 'border-slate-200 hover:border-purpleBrand-400 bg-white hover:bg-gradient-to-b hover:from-white hover:to-sky-50/30 shadow-sm hover:shadow-card-hover'
+              ? 'border-purpleBrand-500 bg-gradient-to-b from-sky-50/60 to-purpleBrand-50/60 dark:from-purpleBrand-950/30 dark:to-slate-900 scale-[1.01] shadow-glow-md'
+              : 'border-slate-200 dark:border-slate-800 hover:border-purpleBrand-400 dark:hover:border-purpleBrand-500 bg-white dark:bg-slate-900/60 hover:bg-gradient-to-b hover:from-white hover:to-sky-50/30 dark:hover:bg-slate-900 shadow-sm hover:shadow-card-hover'
           }`}
         >
           <input
@@ -109,17 +109,17 @@ export default function FileUpload({
           />
 
           {/* Ambient glow in upload area */}
-          <div className="ambient-glow w-64 h-64 bg-purpleBrand-400/10 top-0 left-1/3 group-hover:bg-purpleBrand-400/20 transition-all duration-500" />
+          <div className="ambient-glow w-64 h-64 bg-purpleBrand-400/10 dark:bg-purpleBrand-500/10 top-0 left-1/3 group-hover:bg-purpleBrand-400/20 transition-all duration-500" />
 
           {/* Upload Icon */}
-          <div className="relative w-20 h-20 rounded-3xl bg-gradient-to-tr from-sky-100 via-indigo-50 to-purpleBrand-100 border border-purpleBrand-200/60 flex items-center justify-center mx-auto mb-5 group-hover:scale-110 group-hover:shadow-glow-sm transition-all duration-300 text-purpleBrand-600 shadow-xs">
+          <div className="relative w-20 h-20 rounded-3xl bg-gradient-to-tr from-sky-100 via-indigo-50 to-purpleBrand-100 dark:from-slate-800 dark:via-purpleBrand-950/40 dark:to-slate-800 border border-purpleBrand-200/60 dark:border-slate-700 flex items-center justify-center mx-auto mb-5 group-hover:scale-110 group-hover:shadow-glow-sm transition-all duration-300 text-purpleBrand-600 dark:text-purpleBrand-400 shadow-xs">
             <UploadCloud className="w-10 h-10 stroke-[1.75]" />
           </div>
 
-          <h3 className="relative text-xl sm:text-2xl font-extrabold text-slate-800 tracking-tight mb-2">
+          <h3 className="relative text-xl sm:text-2xl font-extrabold text-slate-800 dark:text-white tracking-tight mb-2">
             Upload your Question PDF
           </h3>
-          <p className="relative text-sm text-slate-500 mb-6 max-w-md mx-auto leading-relaxed">
+          <p className="relative text-sm text-slate-500 dark:text-slate-400 mb-6 max-w-md mx-auto leading-relaxed">
             Drag and drop your document here, or browse files from your computer. Works with exam papers, homework, and study guides.
           </p>
 
@@ -128,13 +128,13 @@ export default function FileUpload({
             <span>Browse PDF Files</span>
           </div>
 
-          <div className="relative mt-8 flex flex-wrap items-center justify-center gap-4 text-xs text-slate-400 border-t border-slate-100 pt-5">
+          <div className="relative mt-8 flex flex-wrap items-center justify-center gap-4 text-xs text-slate-400 dark:text-slate-500 border-t border-slate-100 dark:border-slate-800 pt-5">
             <span className="flex items-center space-x-1">
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
               <span>Digital &amp; Scanned PDFs</span>
             </span>
             <span>•</span>
-            <span className="flex items-center space-x-1 text-purpleBrand-600 font-semibold">
+            <span className="flex items-center space-x-1 text-purpleBrand-600 dark:text-purpleBrand-400 font-semibold">
               <Sparkles className="w-3 h-3" />
               <span>Tesseract.js OCR Enabled</span>
             </span>
@@ -144,30 +144,30 @@ export default function FileUpload({
         </div>
       ) : (
         /* Selected File Card with Prominent Action Button */
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-100 shadow-md shadow-indigo-500/5 animate-slide-up">
+        <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-100 dark:border-slate-800 shadow-md shadow-indigo-500/5 animate-slide-up">
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div className="flex items-center space-x-4">
-              <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-rose-50 to-purpleBrand-50 border border-purpleBrand-200 text-purpleBrand-600 flex items-center justify-center flex-shrink-0 shadow-xs">
-                <FileText className="w-8 h-8 text-rose-500" />
+              <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-rose-50 to-purpleBrand-50 dark:from-slate-800 dark:to-purpleBrand-950/40 border border-purpleBrand-200 dark:border-purpleBrand-800 text-purpleBrand-600 dark:text-purpleBrand-400 flex items-center justify-center flex-shrink-0 shadow-xs">
+                <FileText className="w-8 h-8 text-rose-500 dark:text-rose-400" />
               </div>
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-purpleBrand-600 bg-purpleBrand-50 px-2 py-0.5 rounded-full border border-purpleBrand-200/60 inline-block mb-1">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-purpleBrand-600 dark:text-purpleBrand-300 bg-purpleBrand-50 dark:bg-purpleBrand-950/50 px-2 py-0.5 rounded-full border border-purpleBrand-200/60 dark:border-purpleBrand-800 inline-block mb-1">
                   Ready for AI Analysis
                 </span>
-                <h4 className="font-extrabold text-slate-900 text-base sm:text-lg break-all line-clamp-1" title={file.name}>
+                <h4 className="font-extrabold text-slate-900 dark:text-white text-base sm:text-lg break-all line-clamp-1" title={file.name}>
                   {file.name}
                 </h4>
-                <div className="flex items-center space-x-3 text-xs text-slate-500 mt-1.5">
-                  <span className="font-medium bg-slate-100 px-2.5 py-0.5 rounded-md text-slate-700">
+                <div className="flex items-center space-x-3 text-xs text-slate-500 dark:text-slate-400 mt-1.5">
+                  <span className="font-medium bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 rounded-md text-slate-700 dark:text-slate-300">
                     {formatFileSize(file.size)}
                   </span>
                   {numPages && (
-                    <span className="font-medium bg-sky-50 text-sky-700 px-2.5 py-0.5 rounded-md flex items-center space-x-1 border border-sky-100">
+                    <span className="font-medium bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 px-2.5 py-0.5 rounded-md flex items-center space-x-1 border border-sky-100 dark:border-sky-800">
                       <Layers className="w-3.5 h-3.5 mr-1" />
                       {numPages} {numPages === 1 ? 'Page' : 'Pages'}
                     </span>
                   )}
-                  <span className="text-emerald-600 font-bold flex items-center">
+                  <span className="text-emerald-600 dark:text-emerald-400 font-bold flex items-center">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5"></span>
                     Verified PDF
                   </span>
@@ -180,7 +180,7 @@ export default function FileUpload({
               <button
                 onClick={onFileRemove}
                 disabled={isExtracting}
-                className="px-4 py-3 rounded-2xl text-xs sm:text-sm font-semibold text-rose-600 hover:bg-rose-50 border border-rose-200 hover:border-rose-300 transition-colors flex items-center space-x-2"
+                className="px-4 py-3 rounded-2xl text-xs sm:text-sm font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 hover:border-rose-300 dark:hover:border-rose-800 transition-colors flex items-center space-x-2"
                 title="Remove uploaded PDF"
               >
                 <X className="w-4 h-4" />
@@ -203,49 +203,49 @@ export default function FileUpload({
 
       {/* Error alert */}
       {errorMessage && (
-        <div className="bg-rose-50 border border-rose-200 text-rose-800 rounded-2xl p-4 flex items-center space-x-3 text-sm animate-fade-in shadow-xs">
-          <AlertTriangle className="w-5 h-5 text-rose-600 flex-shrink-0" />
+        <div className="bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200 rounded-2xl p-4 flex items-center space-x-3 text-sm animate-fade-in shadow-xs">
+          <AlertTriangle className="w-5 h-5 text-rose-600 dark:text-rose-400 flex-shrink-0" />
           <span className="font-medium">{errorMessage}</span>
         </div>
       )}
 
       {/* Quick Demo Sample Sets */}
       {!file && (
-        <div className="bg-gradient-to-r from-sky-50/70 via-white to-purpleBrand-50/70 border border-slate-100 rounded-3xl p-6 text-center shadow-xs">
-          <div className="flex items-center justify-center space-x-2 text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
-            <BookOpen className="w-4 h-4 text-purpleBrand-600" />
+        <div className="bg-gradient-to-r from-sky-50/70 via-white to-purpleBrand-50/70 dark:from-slate-900/80 dark:via-slate-900/60 dark:to-purpleBrand-950/30 border border-slate-100 dark:border-slate-800 rounded-3xl p-6 text-center shadow-xs">
+          <div className="flex items-center justify-center space-x-2 text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-2">
+            <BookOpen className="w-4 h-4 text-purpleBrand-600 dark:text-purpleBrand-400" />
             <span>Don&apos;t have a PDF right now? Try pre-loaded sample questions</span>
           </div>
-          <p className="text-xs text-slate-500 mb-4">
+          <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
             Click any subject to load prepared questions and test the AI answer generator instantly:
           </p>
           <div className="flex flex-wrap items-center justify-center gap-2.5">
             <button
               onClick={() => onSelectSampleQuestions('Computer Science & AI')}
-              className="px-4 py-2 rounded-xl bg-white hover:bg-purpleBrand-50 border border-slate-200 hover:border-purpleBrand-300 text-slate-700 hover:text-purpleBrand-700 text-xs font-semibold transition shadow-xs"
+              className="px-4 py-2 rounded-xl bg-white dark:bg-slate-800 hover:bg-purpleBrand-50 dark:hover:bg-purpleBrand-950/50 border border-slate-200 dark:border-slate-700 hover:border-purpleBrand-300 dark:hover:border-purpleBrand-600 text-slate-700 dark:text-slate-200 hover:text-purpleBrand-700 dark:hover:text-purpleBrand-300 text-xs font-semibold transition shadow-xs"
             >
               💻 Computer Science &amp; AI
             </button>
             <button
               onClick={() => onSelectSampleQuestions('Physics & General Science')}
-              className="px-4 py-2 rounded-xl bg-white hover:bg-sky-50 border border-slate-200 hover:border-sky-300 text-slate-700 hover:text-sky-700 text-xs font-semibold transition shadow-xs"
+              className="px-4 py-2 rounded-xl bg-white dark:bg-slate-800 hover:bg-sky-50 dark:hover:bg-sky-950/50 border border-slate-200 dark:border-slate-700 hover:border-sky-300 dark:hover:border-sky-600 text-slate-700 dark:text-slate-200 hover:text-sky-700 dark:hover:text-sky-300 text-xs font-semibold transition shadow-xs"
             >
               ⚛️ Physics &amp; Science
             </button>
             <button
               onClick={() => onSelectSampleQuestions('Business & Economics')}
-              className="px-4 py-2 rounded-xl bg-white hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 text-slate-700 hover:text-indigo-700 text-xs font-semibold transition shadow-xs"
+              className="px-4 py-2 rounded-xl bg-white dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 border border-slate-200 dark:border-slate-700 hover:border-indigo-300 dark:hover:border-indigo-600 text-slate-700 dark:text-slate-200 hover:text-indigo-700 dark:hover:text-indigo-300 text-xs font-semibold transition shadow-xs"
             >
               📊 Business &amp; Economics
             </button>
           </div>
 
-          <div className="mt-4 pt-4 border-t border-slate-100 flex items-center justify-center space-x-2 text-xs">
-            <span className="text-slate-400">Want to test uploading a real file?</span>
+          <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-center space-x-2 text-xs">
+            <span className="text-slate-400 dark:text-slate-500">Want to test uploading a real file?</span>
             <a
               href="/sample_questions.pdf"
               download="sample_exam_questions.pdf"
-              className="text-purpleBrand-600 hover:text-purpleBrand-700 font-bold inline-flex items-center space-x-1"
+              className="text-purpleBrand-600 dark:text-purpleBrand-400 hover:text-purpleBrand-700 dark:hover:text-purpleBrand-300 font-bold inline-flex items-center space-x-1"
             >
               <Download className="w-3 h-3 mr-0.5" />
               <span>Download Sample PDF</span>

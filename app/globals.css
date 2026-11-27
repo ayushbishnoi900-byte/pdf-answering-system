@@ -7,12 +7,18 @@
   --background: #ffffff;
 }
 
+.dark {
+  --foreground-rgb: 241, 245, 249;
+  --background: #090d16;
+}
+
 body {
   color: rgb(var(--foreground-rgb));
   background-color: var(--background);
   min-height: 100vh;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   overflow-x: hidden;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 /* Subtle dot-grid pattern for modern AI SaaS feel */
@@ -21,6 +27,11 @@ body {
                     radial-gradient(rgba(14, 165, 233, 0.08) 1px, transparent 1px);
   background-size: 32px 32px;
   background-position: 0 0, 16px 16px;
+}
+
+.dark .bg-grid-pattern {
+  background-image: radial-gradient(rgba(168, 85, 247, 0.12) 1px, transparent 1px),
+                    radial-gradient(rgba(56, 189, 248, 0.12) 1px, transparent 1px);
 }
 
 /* Ambient glow orb */
@@ -33,6 +44,10 @@ body {
   z-index: 0;
 }
 
+.dark .ambient-glow {
+  opacity: 0.35;
+}
+
 /* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 7px;
@@ -41,12 +56,21 @@ body {
 ::-webkit-scrollbar-track {
   background: #f8fafc;
 }
+.dark ::-webkit-scrollbar-track {
+  background: #0f172a;
+}
 ::-webkit-scrollbar-thumb {
   background: #cbd5e1;
   border-radius: 9999px;
 }
+.dark ::-webkit-scrollbar-thumb {
+  background: #334155;
+}
 ::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
+}
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #475569;
 }
 
 /* Shimmer animation for AI loading */
@@ -86,4 +110,16 @@ body {
 }
 .katex {
   font-size: 1.05em;
+}
+.dark .katex {
+  color: #f1f5f9;
+}
+.dark .katex .mord,
+.dark .katex .mrel,
+.dark .katex .mop,
+.dark .katex .minner,
+.dark .katex .mopen,
+.dark .katex .mclose,
+.dark .katex .mpunct {
+  color: inherit;
 }

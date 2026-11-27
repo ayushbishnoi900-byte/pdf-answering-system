@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { extractQuestionsFromText } from '@/lib/questionParser';
+import { parseDocumentAndQuestions } from '@/lib/questionParser';
 import { extractQuestionsWithAI } from '@/lib/gemini';
 
 export const dynamic = 'force-dynamic';
@@ -7,21 +7,30 @@ export const dynamic = 'force-dynamic';
 export async function POST(req) {
   try {
     const body = await req.json();
-    const { text, useAI = false, apiKey } = body;
+    const { text, pagesData = [], useAI = false, apiKey } = body;
 
     if (!text || typeof text !== 'string' || !text.trim()) {
       return NextResponse.json({ error: 'No text provided for question extraction' }, { status: 400 });
     }
 
-    // First attempt: Fast & accurate regex heuristic parser
-    let questions = extractQuestionsFromText(text);
+    // Step 1: Layout-aware structural & heuristic parsing
+    const parsed = parseDocumentAndQuestions(text, pagesData);
+    let { documentTitle, headings, questions, validation } = parsed;
 
-    // If heuristic found very few or no questions, and AI is available or requested, attempt AI extraction
+    // Step 2: AI extraction fallback if 0 questions were detected
     if (questions.length === 0 || useAI) {
       try {
         const aiQuestions = await extractQuestionsWithAI(text, apiKey);
         if (aiQuestions && aiQuestions.length > 0) {
-          questions = aiQuestions;
+          questions = aiQuestions.map((q, idx) => ({
+            id: idx + 1,
+            question_number: String(idx + 1),
+            question: q,
+            source_page: 1,
+          }));
+          validation.totalQuestions = questions.length;
+          validation.warnings = [];
+          validation.summary = `Extracted ${questions.length} questions using Gemini AI extraction engine.`;
         }
       } catch (aiErr) {
         console.warn('AI Question extraction fallback failed:', aiErr.message);
@@ -29,8 +38,11 @@ export async function POST(req) {
     }
 
     return NextResponse.json({
+      documentTitle,
+      headings,
       questions,
       count: questions.length,
+      validation,
     });
   } catch (error) {
     console.error('Extract Questions Error:', error);

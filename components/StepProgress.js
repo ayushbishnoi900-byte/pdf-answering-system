@@ -14,7 +14,7 @@ export default function StepProgress({ currentStep, setStep, canGoToStep }) {
     <div className="w-full max-w-3xl mx-auto mb-10 px-4">
       <div className="relative flex items-center justify-between">
         {/* Background track line */}
-        <div className="absolute left-0 top-1/2 -translate-y-1/2 w-full h-1 bg-slate-100 -z-0 rounded-full" />
+        <div className="absolute left-0 top-1/2 -translate-y-1/2 w-full h-1 bg-slate-100 dark:bg-slate-800 -z-0 rounded-full" />
         {/* Progress fill with purple & light blue gradient */}
         <div
           className="absolute left-0 top-1/2 -translate-y-1/2 h-1 bg-gradient-to-r from-sky-500 via-indigo-500 to-purpleBrand-600 -z-0 rounded-full transition-all duration-500 ease-in-out shadow-xs"
@@ -43,8 +43,8 @@ export default function StepProgress({ currentStep, setStep, canGoToStep }) {
                   isCompleted
                     ? 'bg-gradient-to-tr from-indigo-600 to-purpleBrand-600 border-transparent text-white shadow-glow-sm'
                     : isCurrent
-                    ? 'bg-white border-purpleBrand-500 text-purpleBrand-600 shadow-md ring-4 ring-purpleBrand-100/70 scale-105'
-                    : 'bg-white border-slate-200 text-slate-400'
+                    ? 'bg-white dark:bg-slate-900 border-purpleBrand-500 text-purpleBrand-600 dark:text-purpleBrand-400 shadow-md ring-4 ring-purpleBrand-100/70 dark:ring-purpleBrand-950/60 scale-105'
+                    : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-400 dark:text-slate-500'
                 }`}
               >
                 {isCompleted ? <Check className="w-5 h-5 stroke-[2.5]" /> : <Icon className="w-5 h-5" />}
@@ -52,10 +52,10 @@ export default function StepProgress({ currentStep, setStep, canGoToStep }) {
               <span
                 className={`mt-2 text-xs font-bold tracking-tight transition-colors duration-200 ${
                   isCurrent
-                    ? 'text-purpleBrand-700'
+                    ? 'text-purpleBrand-700 dark:text-purpleBrand-300'
                     : isCompleted
-                    ? 'text-slate-800'
-                    : 'text-slate-400'
+                    ? 'text-slate-800 dark:text-slate-200'
+                    : 'text-slate-400 dark:text-slate-500'
                 }`}
               >
                 {step.label}
