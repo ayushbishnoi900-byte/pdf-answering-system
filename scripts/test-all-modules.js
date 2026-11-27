@@ -241,7 +241,63 @@ Chapter 4: Consensus & Fault Tolerance
     'Identified "Prove..." question without question mark'
   );
 
-  // 11. PDF Generation Verification
+  // 11. Discrete Mathematics 11-Question Exam (Part A, Part B, Part C)
+  console.log('\n--- MODULE 1: Discrete Mathematics 11-Question Assignment Extraction ---');
+  const discreteMathExam = `
+JECRC UNIVERSITY
+Subject: Discrete Mathematics
+Assignment-1
+UNIT-1
+
+PART A [2×5=10]
+
+A1. If P = {1,2,3,4} and Q = {4,5,6,7}.
+What is symmetric difference of P and Q?
+
+A2. Find domain and range of the function f(x) = \\sqrt{x - 3}.
+
+A3. If U = {1,2,3,4,5,6,7,8,9,10} and A = {2,4,6,8,10}.
+Find complement of A.
+
+A4. Define Power set and find power set of S = {a, b}.
+
+A5. If A = {1, 2} and B = {x, y}.
+Find Cartesian product A \\times B.
+
+PART B [7×3=21]
+
+B1. Let f(x) = 2x + 3 and g(x) = x^2 - 1.
+Find (f + g)(x) and (f . g)(x).
+
+B2. Find the inverse of the bijective function f(x) = (3x + 5) / 2.
+
+B3. Explain composition of functions. If f(x) = 2x and g(x) = x + 1, find (g o f)(x).
+
+PART C [11×3=33]
+
+C1. In a class of 100 students, 50 play cricket, 40 play football, 30 play hockey, 15 play cricket and football, 12 play football and hockey, 10 play cricket and hockey, and 5 play all three. Find how many students play none of the games.
+
+C2. In a survey of 200 people regarding foreign languages:
+a. French only.
+b. At least one language.
+c. Exactly two languages.
+d. None of the languages.
+
+C3. Define and explain: Exponential function, Logarithmic function, Floor and Ceiling function, and Modulo function.
+`;
+
+  const parsedDiscrete = parseDocumentAndQuestions(discreteMathExam, 3);
+  assert(parsedDiscrete.questions.length === 11, `Extracted exactly 11 questions from Discrete Mathematics paper (found ${parsedDiscrete.questions.length})`);
+  assert(parsedDiscrete.validation.parts['PART A'].count === 5, 'Part A has all 5 questions (A1 - A5)');
+  assert(parsedDiscrete.validation.parts['PART B'].count === 3, 'Part B has all 3 questions (B1 - B3)');
+  assert(parsedDiscrete.validation.parts['PART C'].count === 3, 'Part C has all 3 questions (C1 - C3)');
+
+  const c2Question = parsedDiscrete.questions.find(q => q.question_number === 'C2');
+  assert(Boolean(c2Question && c2Question.subquestions.length === 4), `C2 preserved all 4 subquestions (found ${c2Question?.subquestions.length})`);
+  assert(parsedDiscrete.subject.includes('Discrete Mathematics'), `Parsed Subject as "${parsedDiscrete.subject}"`);
+  assert(parsedDiscrete.assignmentInfo.includes('Assignment-1'), `Parsed Assignment as "${parsedDiscrete.assignmentInfo}"`);
+
+  // 12. PDF Generation Verification
   console.log('\n--- MODULE 6: PDF Generation Engine Verification ---');
   const doc = await PDFDocument.create();
   const fontBold = await doc.embedFont(StandardFonts.HelveticaBold);

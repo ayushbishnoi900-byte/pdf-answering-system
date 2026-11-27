@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { reconstructPageTextFromCoordinates } from '@/lib/pdfExtractor';
 
 export const dynamic = 'force-dynamic';
 
@@ -51,12 +52,17 @@ export async function POST(req) {
     }
 
     let fullText = '';
+    const pagesData = [];
 
     for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
       const page = await pdfDoc.getPage(pageNum);
       const textContent = await page.getTextContent();
-      const pageText = textContent.items.map((item) => item.str).join(' ');
-      fullText += pageText + '\n\n';
+      const pageText = reconstructPageTextFromCoordinates(textContent.items);
+
+      if (pageText.trim()) {
+        fullText += `--- Page ${pageNum} ---\n` + pageText.trim() + '\n\n';
+        pagesData.push({ pageNum, text: pageText.trim() });
+      }
     }
 
     const trimmed = fullText.trim();
@@ -76,7 +82,8 @@ export async function POST(req) {
     return NextResponse.json({
       text: trimmed,
       numPages: pdfDoc.numPages,
-      extractedWith: 'pdf.js-server',
+      pagesData,
+      extractedWith: 'pdf.js-server-coordinate-aware',
     });
   } catch (error) {
     console.error('PDF.js Server Extraction Error:', error);

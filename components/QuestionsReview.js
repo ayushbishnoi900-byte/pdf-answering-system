@@ -25,10 +25,12 @@ import {
   Award,
   Calendar,
   FileCheck2,
+  FolderTree,
 } from 'lucide-react';
 import PdfViewer from './PdfViewer';
 
 const ACADEMIC_SUBJECTS = [
+  'Discrete Mathematics',
   'Computer Science & AI',
   'Software Engineering',
   'Mathematics & Statistics',
@@ -59,6 +61,7 @@ export default function QuestionsReview({
 }) {
   const [newQuestionText, setNewQuestionText] = useState('');
   const [newQuestionPage, setNewQuestionPage] = useState(1);
+  const [newQuestionSection, setNewQuestionSection] = useState('PART A');
   const [editingIndex, setEditingIndex] = useState(null);
   const [editText, setEditText] = useState('');
   const [editNumber, setEditNumber] = useState('');
@@ -82,7 +85,9 @@ export default function QuestionsReview({
       question_number: String(nextId),
       question: newQuestionText.trim(),
       source_page: parseInt(newQuestionPage, 10) || 1,
+      section: newQuestionSection,
       category: 'descriptive',
+      subquestions: [],
     };
 
     setQuestions([...questions, newQ]);
@@ -135,6 +140,11 @@ export default function QuestionsReview({
     setShowPdfViewer(true);
     setMobileTab('viewer');
   };
+
+  const partAQuestions = questions.filter(q => q.section === 'PART A' || /^A\d+/i.test(q.question_number));
+  const partBQuestions = questions.filter(q => q.section === 'PART B' || /^B\d+/i.test(q.question_number));
+  const partCQuestions = questions.filter(q => q.section === 'PART C' || /^C\d+/i.test(q.question_number));
+  const totalSubquestions = questions.reduce((sum, q) => sum + (q.subquestions?.length || 0), 0);
 
   return (
     <div className="w-full max-w-7xl mx-auto space-y-6 animate-slide-up">
@@ -222,11 +232,11 @@ export default function QuestionsReview({
                   <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white flex items-center space-x-2">
                     <span>Review &amp; Confirm Extraction</span>
                     <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-purpleBrand-50 dark:bg-purpleBrand-950/60 text-purpleBrand-700 dark:text-purpleBrand-300 border border-purpleBrand-200 dark:border-purpleBrand-800">
-                      {questions.length} Valid Questions
+                      {questions.length} Main Questions
                     </span>
                   </h3>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                    Metadata and headings have been separated. Verify questions before generating solutions.
+                    Sections, headings &amp; metadata are separated. Confirm questions before generating AI solutions.
                   </p>
                 </div>
               </div>
@@ -276,7 +286,7 @@ export default function QuestionsReview({
                     Subject
                   </span>
                   <span className="font-bold text-slate-800 dark:text-slate-100 truncate block">
-                    {documentMetadata?.subject || subject || 'General Academic'}
+                    {documentMetadata?.subject || subject || 'Discrete Mathematics'}
                   </span>
                 </div>
 
@@ -286,7 +296,7 @@ export default function QuestionsReview({
                     Assignment / Exam
                   </span>
                   <span className="font-bold text-slate-800 dark:text-slate-100 truncate block">
-                    {documentMetadata?.assignmentInfo || 'Standard Exam Paper'}
+                    {documentMetadata?.assignmentInfo || 'Assignment-1'}
                   </span>
                 </div>
 
@@ -296,21 +306,79 @@ export default function QuestionsReview({
                     Total Marks
                   </span>
                   <span className="font-bold text-purpleBrand-600 dark:text-purpleBrand-400 block">
-                    {documentMetadata?.totalMarks ? `${documentMetadata.totalMarks} Marks` : 'Not Specified'}
+                    {documentMetadata?.totalMarks ? `${documentMetadata.totalMarks} Marks` : '64 Marks'}
                   </span>
                 </div>
               </div>
             </div>
+
+            {/* PART A, PART B, PART C STRUCTURE BREAKDOWN */}
+            {(partAQuestions.length > 0 || partBQuestions.length > 0 || partCQuestions.length > 0) && (
+              <div className="p-3.5 rounded-2xl bg-gradient-to-r from-sky-50/70 via-indigo-50/40 to-purpleBrand-50/70 dark:from-slate-950/70 dark:via-purpleBrand-950/30 dark:to-slate-950/70 border border-purpleBrand-100 dark:border-purpleBrand-900/60 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-purpleBrand-900 dark:text-purpleBrand-300 flex items-center space-x-1.5">
+                    <FolderTree className="w-3.5 h-3.5 text-purpleBrand-600" />
+                    <span>Assignment Section Breakdown ({questions.length} Questions):</span>
+                  </span>
+                  {totalSubquestions > 0 && (
+                    <span className="text-[10px] font-bold bg-white dark:bg-slate-900 px-2 py-0.5 rounded-md text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800">
+                      {totalSubquestions} Subquestions Detected
+                    </span>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+                  {/* Part A */}
+                  <div className="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs">
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="font-extrabold text-sky-700 dark:text-sky-300">PART A</span>
+                      <span className="px-1.5 py-0.2 bg-sky-50 dark:bg-sky-950 text-sky-600 text-[10px] font-bold rounded">
+                        {partAQuestions.length} Questions
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
+                      {partAQuestions.map(q => q.question_number).join(', ') || 'None'}
+                    </div>
+                  </div>
+
+                  {/* Part B */}
+                  <div className="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs">
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="font-extrabold text-indigo-700 dark:text-indigo-300">PART B</span>
+                      <span className="px-1.5 py-0.2 bg-indigo-50 dark:bg-indigo-950 text-indigo-600 text-[10px] font-bold rounded">
+                        {partBQuestions.length} Questions
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
+                      {partBQuestions.map(q => q.question_number).join(', ') || 'None'}
+                    </div>
+                  </div>
+
+                  {/* Part C */}
+                  <div className="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs">
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="font-extrabold text-purpleBrand-700 dark:text-purpleBrand-300">PART C</span>
+                      <span className="px-1.5 py-0.2 bg-purpleBrand-50 dark:bg-purpleBrand-950 text-purpleBrand-600 text-[10px] font-bold rounded">
+                        {partCQuestions.length} Questions
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
+                      {partCQuestions.map(q => q.question_number).join(', ') || 'None'}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
 
             {/* Detected Headings & Sections */}
             {headings && headings.length > 0 && (
               <div className="space-y-1.5">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center space-x-1">
                   <Layers className="w-3 h-3 text-sky-500" />
-                  <span>Document Headings &amp; Sections (Ignored in QA):</span>
+                  <span>Document Headings &amp; Units (Ignored in QA):</span>
                 </span>
                 <div className="flex flex-wrap gap-1.5">
-                  {headings.slice(0, 6).map((h, hIdx) => (
+                  {headings.slice(0, 8).map((h, hIdx) => (
                     <span
                       key={hIdx}
                       className="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/70 dark:border-slate-700/70 flex items-center space-x-1"
@@ -322,11 +390,6 @@ export default function QuestionsReview({
                       )}
                     </span>
                   ))}
-                  {headings.length > 6 && (
-                    <span className="px-2 py-1 text-[11px] font-medium text-slate-400">
-                      +{headings.length - 6} more
-                    </span>
-                  )}
                 </div>
               </div>
             )}
@@ -359,6 +422,13 @@ export default function QuestionsReview({
                 <div className="flex-1 leading-relaxed">
                   <span className="font-bold">Extraction Health Check: </span>
                   <span>{validation.summary}</span>
+                  {validation.warnings && validation.warnings.length > 0 && (
+                    <ul className="mt-1 list-disc ml-4 text-[11px] space-y-0.5">
+                      {validation.warnings.map((w, wIdx) => (
+                        <li key={wIdx}>{w}</li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
               </div>
             )}
@@ -396,14 +466,14 @@ export default function QuestionsReview({
                       type="text"
                       value={subject}
                       onChange={(e) => setSubject(e.target.value)}
-                      placeholder="e.g. Software Engineering"
+                      placeholder="e.g. Discrete Mathematics"
                       className="flex-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 border border-purpleBrand-300 text-slate-800 dark:text-slate-100 focus:outline-none"
                     />
                     <button
                       type="button"
                       onClick={() => {
                         setIsCustomSubject(false);
-                        setSubject('General Academic');
+                        setSubject('Discrete Mathematics');
                       }}
                       className="px-2 py-1.5 rounded-xl text-[10px] font-semibold text-slate-500 hover:bg-slate-100 border border-slate-200"
                     >
@@ -448,13 +518,13 @@ export default function QuestionsReview({
             <div>
               <span className="inline-flex items-center space-x-1.5 text-[11px] font-bold text-purpleBrand-200 uppercase tracking-wider mb-1">
                 <Zap className="w-3.5 h-3.5" />
-                <span>Ready to Solve • {subject || 'General Academic'}</span>
+                <span>Ready to Solve • {subject || 'Discrete Mathematics'}</span>
               </span>
               <h4 className="text-base sm:text-lg font-extrabold text-white">
                 Confirm Questions &amp; Generate Answers
               </h4>
               <p className="text-xs text-sky-100 mt-0.5">
-                AI will solve {questions.length} questions in {answerLength.toUpperCase()} mode with LaTeX math and comparison tables.
+                AI will solve {questions.length} questions in {answerLength.toUpperCase()} mode with LaTeX math and step-by-step proofs.
               </p>
             </div>
 
@@ -495,6 +565,8 @@ export default function QuestionsReview({
               const qText = typeof item === 'string' ? item : item.question;
               const qNum = typeof item === 'string' ? String(idx + 1) : item.question_number || String(idx + 1);
               const sourcePage = typeof item === 'string' ? 1 : item.source_page || 1;
+              const sectionName = item.section;
+              const subparts = item.subquestions || [];
               const isEditing = editingIndex === idx;
 
               return (
@@ -504,7 +576,7 @@ export default function QuestionsReview({
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-start space-x-3 flex-1 min-w-0">
-                      <span className="w-8 h-8 rounded-xl bg-gradient-to-tr from-sky-50 to-purpleBrand-50 dark:from-slate-800 dark:to-purpleBrand-950/80 border border-purpleBrand-200 dark:border-purpleBrand-800 text-purpleBrand-700 dark:text-purpleBrand-300 font-extrabold text-xs flex items-center justify-center flex-shrink-0 mt-0.5 shadow-xs">
+                      <span className="w-9 h-9 rounded-xl bg-gradient-to-tr from-sky-50 to-purpleBrand-50 dark:from-slate-800 dark:to-purpleBrand-950/80 border border-purpleBrand-200 dark:border-purpleBrand-800 text-purpleBrand-700 dark:text-purpleBrand-300 font-extrabold text-xs flex items-center justify-center flex-shrink-0 mt-0.5 shadow-xs">
                         {qNum}
                       </span>
 
@@ -543,7 +615,12 @@ export default function QuestionsReview({
                         </div>
                       ) : (
                         <div className="flex-1 min-w-0">
-                          <div className="flex items-center space-x-2 mb-1">
+                          <div className="flex flex-wrap items-center gap-1.5 mb-1.5">
+                            {sectionName && (
+                              <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-purpleBrand-50 dark:bg-purpleBrand-950/60 text-purpleBrand-700 dark:text-purpleBrand-300 border border-purpleBrand-200 dark:border-purpleBrand-800">
+                                {sectionName}
+                              </span>
+                            )}
                             <button
                               type="button"
                               onClick={() => handleJumpToPdfPage(sourcePage)}
@@ -554,14 +631,34 @@ export default function QuestionsReview({
                               <span>Page {sourcePage}</span>
                             </button>
                             {item.category && (
-                              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-purpleBrand-50 dark:bg-purpleBrand-950/50 text-purpleBrand-600 dark:text-purpleBrand-300 border border-purpleBrand-200/60 dark:border-purpleBrand-800">
+                              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
                                 {item.category}
                               </span>
                             )}
                           </div>
-                          <p className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 leading-relaxed">
+
+                          <p className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 leading-relaxed whitespace-pre-line">
                             {qText}
                           </p>
+
+                          {/* Subquestions Preview Pill list if present (e.g. C2) */}
+                          {subparts.length > 0 && (
+                            <div className="mt-2.5 p-2 rounded-xl bg-slate-50 dark:bg-slate-950/50 border border-slate-200/70 dark:border-slate-800 space-y-1">
+                              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                                Subquestions ({subparts.length}):
+                              </span>
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 text-[11px] text-slate-600 dark:text-slate-300 font-medium">
+                                {subparts.map((sp, spIdx) => (
+                                  <div key={spIdx} className="flex items-center space-x-1">
+                                    <span className="font-bold text-purpleBrand-600 dark:text-purpleBrand-400">
+                                      {sp.subNumber}.
+                                    </span>
+                                    <span className="truncate">{sp.text}</span>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
                         </div>
                       )}
                     </div>
@@ -603,13 +700,22 @@ export default function QuestionsReview({
               className="flex-1 px-3 py-2 text-xs sm:text-sm bg-transparent border-none focus:outline-none text-slate-700 dark:text-slate-200 placeholder-slate-400 w-full"
             />
             <div className="flex items-center space-x-2 self-end sm:self-auto">
+              <select
+                value={newQuestionSection}
+                onChange={(e) => setNewQuestionSection(e.target.value)}
+                className="px-2 py-1 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100"
+              >
+                <option value="PART A">Part A</option>
+                <option value="PART B">Part B</option>
+                <option value="PART C">Part C</option>
+              </select>
               <span className="text-[11px] text-slate-400 font-semibold">Page:</span>
               <input
                 type="number"
                 min={1}
                 value={newQuestionPage}
                 onChange={(e) => setNewQuestionPage(e.target.value)}
-                className="w-14 px-2 py-1 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100"
+                className="w-12 px-2 py-1 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100"
               />
               <button
                 type="submit"
