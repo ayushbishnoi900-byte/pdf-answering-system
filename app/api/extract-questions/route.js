@@ -13,20 +13,34 @@ export async function POST(req) {
       return NextResponse.json({ error: 'No text provided for question extraction' }, { status: 400 });
     }
 
-    // Step 1: Layout-aware structural & heuristic parsing
+    // Step 1: Layout-aware structural & heuristic parsing with strict 8-category classification
     const parsed = parseDocumentAndQuestions(text, pagesData);
-    let { documentTitle, headings, questions, validation } = parsed;
+    let {
+      documentMetadata,
+      documentTitle,
+      subject,
+      assignmentInfo,
+      totalMarks,
+      headings,
+      instructions,
+      questions,
+      validation,
+    } = parsed;
 
-    // Step 2: AI extraction fallback if 0 questions were detected
+    // Step 2: AI extraction fallback ONLY if 0 questions were detected or useAI requested
     if (questions.length === 0 || useAI) {
       try {
         const aiQuestions = await extractQuestionsWithAI(text, apiKey);
         if (aiQuestions && aiQuestions.length > 0) {
           questions = aiQuestions.map((q, idx) => ({
             id: idx + 1,
-            question_number: String(idx + 1),
-            question: q,
+            question_number: q.question_number || String(idx + 1),
+            questionNumber: q.question_number || String(idx + 1),
+            question: q.question || q,
+            text: q.question || q,
             source_page: 1,
+            sourcePage: 1,
+            category: 'descriptive',
           }));
           validation.totalQuestions = questions.length;
           validation.warnings = [];
@@ -38,8 +52,13 @@ export async function POST(req) {
     }
 
     return NextResponse.json({
+      documentMetadata,
       documentTitle,
+      subject,
+      assignmentInfo,
+      totalMarks,
       headings,
+      instructions,
       questions,
       count: questions.length,
       validation,

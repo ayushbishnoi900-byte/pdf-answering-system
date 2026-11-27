@@ -27,7 +27,9 @@ export default function Home() {
   const [answerLength, setAnswerLength] = useState('detailed');
   const [subject, setSubject] = useState('Computer Science & AI');
   const [documentTitle, setDocumentTitle] = useState('Examination Question Paper');
+  const [documentMetadata, setDocumentMetadata] = useState(null);
   const [headings, setHeadings] = useState([]);
+  const [instructions, setInstructions] = useState([]);
   const [validation, setValidation] = useState(null);
   const [pagesData, setPagesData] = useState([]);
 
@@ -90,6 +92,8 @@ export default function Home() {
     setAnswers([]);
     setQuestions([]);
     setHeadings([]);
+    setInstructions([]);
+    setDocumentMetadata(null);
     setValidation(null);
     setPagesData([]);
     setDocumentTitle(uploadedFile.name.replace(/\.[^/.]+$/, ''));
@@ -115,7 +119,7 @@ export default function Home() {
       setNumPages(pages);
       setPagesData(pData || []);
 
-      setProgressStatus('Identifying, structuring, and categorizing individual questions...');
+      setProgressStatus('Separating metadata, headings & identifying actual questions...');
 
       // Step B: Call question extraction route
       const res = await fetch('/api/extract-questions', {
@@ -141,7 +145,12 @@ export default function Home() {
 
       setQuestions(extractedQuestions);
       setDocumentTitle(data.documentTitle || file.name.replace(/\.[^/.]+$/, ''));
+      if (data.subject && data.subject !== 'General Academic') {
+        setSubject(data.subject);
+      }
+      setDocumentMetadata(data.documentMetadata || null);
       setHeadings(data.headings || []);
+      setInstructions(data.instructions || []);
       setValidation(data.validation || null);
       setStep(2);
 
@@ -217,15 +226,12 @@ export default function Home() {
     setIsGenerating(true);
     setProgressStatus(`Generating educational answers with Google Gemini (${questions.length} questions, ${subject}, ${answerLength} depth)...`);
 
-    // Extract clean question strings if items are structured objects
-    const questionTexts = questions.map((q) => (typeof q === 'string' ? q : q.question));
-
     try {
       const res = await fetch('/api/generate-answers', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          questions: questionTexts,
+          questions: questions,
           length: answerLength,
           apiKey: apiKey || undefined,
           subject,
@@ -344,6 +350,8 @@ export default function Home() {
     setQuestions([]);
     setAnswers([]);
     setHeadings([]);
+    setInstructions([]);
+    setDocumentMetadata(null);
     setValidation(null);
     setPagesData([]);
     setDocumentTitle('Examination Question Paper');
@@ -468,7 +476,9 @@ export default function Home() {
             setQuestions={setQuestions}
             documentTitle={documentTitle}
             setDocumentTitle={setDocumentTitle}
+            documentMetadata={documentMetadata}
             headings={headings}
+            instructions={instructions}
             validation={validation}
             answerLength={answerLength}
             setAnswerLength={setAnswerLength}

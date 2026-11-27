@@ -1,8 +1,17 @@
 /**
  * Comprehensive QA Test Suite for AI PDF Question Answering Platform
+ * Verifies Strict Non-Question Exclusion, Metadata Extraction & Context-Aware Classification
  */
-const { extractQuestionsFromText, parseDocumentAndQuestions, runExtractionValidation } = require('../lib/questionParser');
-const { detectCategoryFromText, safelyParseGeminiJson } = require('../lib/gemini');
+const {
+  parseDocumentAndQuestions,
+  extractDocumentMetadata,
+  isMetadataHeader,
+  isInstructionLine,
+  isSectionHeading,
+  validateAcademicQuestion,
+  runExtractionValidation,
+} = require('../lib/questionParser');
+const { detectCategoryFromText } = require('../lib/gemini');
 const { verifyAnswerQuality } = require('../lib/answerVerifier');
 const { PDFDocument, StandardFonts, rgb } = require('pdf-lib');
 
@@ -24,64 +33,125 @@ async function runTestSuite() {
     }
   }
 
-  // TEST 1: Question Boundary & Heuristic Extraction
-  console.log('\n--- MODULE 1: Document Parsing, Headings & Question Extraction ---');
-  const samplePaper = `
-DEPARTMENT OF COMPUTER SCIENCE & ENGINEERING
-FINAL EXAMINATION 2026: OPERATING SYSTEMS & NETWORKS
-Time: 3 Hours | Max Marks: 100
+  // TEST 1: User's Exact Problem Case - Metadata MUST NOT be extracted as Question 1
+  console.log('\n--- MODULE 1: Metadata Exclusion & Document Info Parsing ---');
+  const userDocument = `
+Tech. (Computer Science and Engineering) Subject: Software Engineering Marks: 64 Assignment #1
+Date: 27th November 2026 | Time: 2 Hours
 
-SECTION A: BASIC CONCEPTS
+GENERAL INSTRUCTIONS:
+- Note: Answer any five questions from Section A and Section B.
+- All questions carry equal marks. Assume suitable data if necessary.
 
-1. Define a Binary Search Tree and state its time complexity for search operations.
-2. Differentiate between TCP and UDP with at least three key parameters.
+SECTION A: CORE CONCEPTS
+Software Engineering - Unit 1
 
-SECTION B: NUMERICALS & SYSTEM DESIGN
+1. Define Software Engineering and explain the phases of the Software Development Life Cycle (SDLC).
+2. Differentiate between Waterfall model and Agile methodology using a comparison table.
+3. Explain the working of an operating system.
 
-3. Calculate the average seek time of a hard disk given:
+SECTION B: NUMERICAL & DESIGN
+
+4. Calculate the average seek time of a hard disk given:
    - Track-to-track seek time = 2 ms
    - Total cylinders = 500
-4(a). Write a Python function to implement Bubble Sort and display sample output.
-4(b). Analyze the space complexity of Bubble Sort.
-5. Discuss the advantages and disadvantages of microservices architecture compared to monolithic systems.
-6. Write short notes on Virtual Memory and Paging.
+5(a). Write a Python function to implement Bubble Sort and display sample output.
+5(b). Analyze the space complexity of Bubble Sort.
+6. Discuss the advantages and disadvantages of microservices architecture compared to monolithic systems.
 `;
 
-  const parsedDoc = parseDocumentAndQuestions(samplePaper, 2);
-  assert(parsedDoc.documentTitle.includes('COMPUTER SCIENCE'), `Extracted Document Title correctly: "${parsedDoc.documentTitle}"`);
-  assert(parsedDoc.headings.length >= 2, `Identified Section Headings (found ${parsedDoc.headings.length} headings)`);
-  assert(parsedDoc.questions.length === 7, `Extracted all 7 questions including subquestions 4(a) & 4(b) (found ${parsedDoc.questions.length})`);
-  assert(parsedDoc.questions[3].questionNumber === '4(a)', `Extracted subquestion 4(a) successfully`);
-  assert(parsedDoc.questions[4].questionNumber === '4(b)', `Extracted subquestion 4(b) successfully`);
+  const parsedDoc = parseDocumentAndQuestions(userDocument, 2);
 
-  // TEST 2: Extraction Continuity Validation Engine
+  // 1. Verify metadata was correctly captured and NOT treated as Question 1
+  assert(
+    !parsedDoc.questions.some(q => q.question.includes('Tech. (Computer Science and Engineering)')),
+    'User Problem Fixed: "Tech. (Computer Science...) Marks: 64" is NOT extracted as Question 1'
+  );
+  assert(
+    parsedDoc.questions[0].question.toLowerCase().includes('define software engineering'),
+    `Actual Question 1 correctly identified as: "${parsedDoc.questions[0].question.slice(0, 40)}..."`
+  );
+  assert(
+    parsedDoc.subject.toLowerCase().includes('software engineering') ||
+    parsedDoc.documentMetadata.subject?.toLowerCase().includes('software engineering'),
+    `Extracted Subject correctly: "${parsedDoc.subject}"`
+  );
+  assert(
+    parsedDoc.totalMarks === '64' || parsedDoc.documentMetadata.totalMarks === '64',
+    `Extracted Total Marks correctly: "${parsedDoc.totalMarks || parsedDoc.documentMetadata.totalMarks}"`
+  );
+  assert(
+    parsedDoc.assignmentInfo?.toLowerCase().includes('assignment #1') ||
+    parsedDoc.documentMetadata.assignmentInfo?.toLowerCase().includes('assignment #1'),
+    `Extracted Assignment Info correctly: "${parsedDoc.assignmentInfo || parsedDoc.documentMetadata.assignmentInfo}"`
+  );
+
+  // 2. Verify Headings and Instructions are NOT extracted as questions
+  console.log('\n--- MODULE 1: Heading & Instruction Exclusion ---');
+  assert(
+    !parsedDoc.questions.some(q => q.question.toLowerCase().includes('software engineering - unit 1')),
+    'Unit heading ("Software Engineering - Unit 1") is NOT extracted as a question'
+  );
+  assert(
+    !parsedDoc.questions.some(q => q.question.toLowerCase().includes('general instructions')),
+    'General instructions header is NOT extracted as a question'
+  );
+  assert(
+    !parsedDoc.questions.some(q => q.question.toLowerCase().includes('all questions carry equal marks')),
+    'Instruction rule ("All questions carry equal marks") is NOT extracted as a question'
+  );
+  assert(
+    parsedDoc.headings.some(h => h.title.includes('SECTION A')),
+    'Identified Section A as a structural heading'
+  );
+  assert(
+    parsedDoc.instructions.length > 0,
+    `Extracted ${parsedDoc.instructions.length} exam instruction guidelines separately`
+  );
+
+  // 3. Verify Questions Without Question Marks are Detected
+  console.log('\n--- MODULE 1: Questions Without Question Marks ---');
+  const q3 = parsedDoc.questions.find(q => q.question.toLowerCase().includes('working of an operating system'));
+  assert(
+    Boolean(q3),
+    'Detected question ending with period without question mark ("Explain the working of an operating system.")'
+  );
+
+  // 4. Verify Subquestions 5(a) and 5(b)
+  console.log('\n--- MODULE 1: Subquestions Preservation ---');
+  const q5a = parsedDoc.questions.find(q => q.question_number === '5(a)');
+  const q5b = parsedDoc.questions.find(q => q.question_number === '5(b)');
+  assert(Boolean(q5a), 'Subquestion 5(a) identified with exact numbering');
+  assert(Boolean(q5b), 'Subquestion 5(b) identified with exact numbering');
+
+  // 5. Verify Total Question Count (exactly 7 questions, 0 metadata/headings)
+  assert(parsedDoc.questions.length === 7, `Extracted exactly 7 legitimate questions (found ${parsedDoc.questions.length})`);
+
+  // 6. Extraction Validation Engine
   console.log('\n--- MODULE 1: Extraction Continuity Validation Engine ---');
   const validationReport = runExtractionValidation(parsedDoc.questions, 2);
   assert(validationReport.isValid === true, 'Validation passes for cleanly numbered document');
   assert(validationReport.questionCount === 7, 'Validation confirms 7 questions detected');
 
-  // Test missing question gap warning
+  // Gap detection test
   const brokenQuestions = [
-    { questionNumber: '1', text: 'First question' },
-    { questionNumber: '3', text: 'Skipped question 2' },
+    { questionNumber: '1', question: 'Explain TCP.' },
+    { questionNumber: '3', question: 'Calculate throughput.' },
   ];
   const gapValidation = runExtractionValidation(brokenQuestions, 1);
   assert(gapValidation.warnings.some(w => w.includes('gap')), 'Validation detected missing question sequence gap (Q1 -> Q3)');
 
-  // TEST 3: Question Classification
+  // 7. Question Classification
   console.log('\n--- MODULE 2: Intelligent Question Classification ---');
-  const extracted = parsedDoc.questions.map(q => q.text);
+  const extracted = parsedDoc.questions.map(q => q.question);
   assert(detectCategoryFromText(extracted[0]) === 'definition', `Q1 classified as definition (${detectCategoryFromText(extracted[0])})`);
   assert(detectCategoryFromText(extracted[1]) === 'differentiation', `Q2 classified as differentiation (${detectCategoryFromText(extracted[1])})`);
-  assert(detectCategoryFromText(extracted[2]) === 'numerical', `Q3 classified as numerical (${detectCategoryFromText(extracted[2])})`);
-  assert(detectCategoryFromText(extracted[3]) === 'programming', `Q4(a) classified as programming (${detectCategoryFromText(extracted[3])})`);
-  assert(detectCategoryFromText(extracted[5]) === 'pros_cons', `Q5 classified as pros_cons (${detectCategoryFromText(extracted[5])})`);
-  assert(detectCategoryFromText(extracted[6]) === 'short_notes', `Q6 classified as short_notes (${detectCategoryFromText(extracted[6])})`);
+  assert(detectCategoryFromText(extracted[3]) === 'numerical', `Q4 classified as numerical (${detectCategoryFromText(extracted[3])})`);
+  assert(detectCategoryFromText(extracted[4]) === 'programming', `Q5(a) classified as programming (${detectCategoryFromText(extracted[4])})`);
+  assert(detectCategoryFromText(extracted[6]) === 'pros_cons', `Q6 classified as pros_cons (${detectCategoryFromText(extracted[6])})`);
 
-  // TEST 4: Mathematical & Delimiter Auto-Correction & Verification
+  // 8. Delimiter & Mathematical Verification
   console.log('\n--- MODULE 4 & 5: Answer Verification & Mathematical Quality ---');
-
-  // Case A: Complete, well-formed numerical answer
   const validNumericalAnswer = `
 ### Given Data:
 - Track-to-track time: $t_1 = 2\\text{ ms}$
@@ -97,12 +167,12 @@ $$T_{seek} = 2 \\times \\sqrt{500} = 44.72\\text{ ms}$$
 ### Final Answer:
 The average seek time is **44.72 ms**.
 `;
-  const vReport1 = verifyAnswerQuality(extracted[2], validNumericalAnswer, 'numerical', 'detailed');
+  const vReport1 = verifyAnswerQuality(extracted[3], validNumericalAnswer, 'numerical', 'detailed');
   assert(vReport1.isValid === true, 'Valid numerical answer passes verification');
   assert(vReport1.checks.formatting === true, 'Formulas & LaTeX delimiters verified');
   assert(vReport1.checks.completeness === true, 'Answer completeness verified');
 
-  // Case B: Unclosed code block and unclosed $ delimiter (Self-Correction Test)
+  // Self-Correction Test
   const unclosedAnswer = `
 Here is the code:
 \`\`\`python
@@ -110,32 +180,73 @@ def bubble_sort(arr):
     return sorted(arr)
 Formula: $T_{seek} = a + b
 `;
-  const vReport2 = verifyAnswerQuality(extracted[3], unclosedAnswer, 'programming', 'detailed');
+  const vReport2 = verifyAnswerQuality(extracted[4], unclosedAnswer, 'programming', 'detailed');
   assert(vReport2.repairedAnswer.endsWith('$\n```') || vReport2.repairedAnswer.includes('```'), 'Self-correction repaired unclosed code block and math delimiter');
 
-  // TEST 5: Comparison Table & Differentiation Verification
+  // 9. Comparison Table & Differentiation Verification
   console.log('\n--- MODULE 2 & 5: Differentiation Table Verification ---');
   const validDiffAnswer = `
-| Parameter | TCP | UDP |
+| Parameter | Waterfall | Agile |
 | :--- | :--- | :--- |
-| Connection | Connection-oriented | Connectionless |
-| Speed | Slower | Faster |
-| Reliability | Highly reliable | Best-effort |
+| Approach | Sequential / Linear | Iterative / Incremental |
+| Flexibility | Rigid to changes | Highly adaptable |
+| Delivery | At end of lifecycle | Frequent early releases |
 
 ### Summary:
-TCP is suited for accuracy, while UDP is preferred for real-time latency-critical streaming.
+Waterfall suits well-defined requirements, whereas Agile excels in dynamic product development.
 `;
   const vReport3 = verifyAnswerQuality(extracted[1], validDiffAnswer, 'differentiation', 'detailed');
   assert(vReport3.isValid === true, 'Differentiation answer with table passes verification');
   assert(vReport3.checks.categoryCompliance === true, 'Category compliance passed');
 
-  // TEST 6: PDF Generation Verification (Standard & Detailed)
+  // 10. Diverse Document Test: Student info, Chapter titles, Prove/Derive questions
+  console.log('\n--- MODULE 1: Student Info, Chapter Titles & Advanced Question Verbs ---');
+  const complexExam = `
+STANFORD UNIVERSITY SCHOOL OF ENGINEERING
+FINAL EXAMINATION: DISTRIBUTED SYSTEMS
+Name: Jane Doe | Roll No: 2024CS99 | Date: 15/12/2026
+Duration: 3 Hours | Total Marks: 100
+
+INSTRUCTIONS:
+Attempt all questions. Calculators are permitted.
+
+Chapter 4: Consensus & Fault Tolerance
+
+1. What is the Byzantine Generals Problem?
+2. Derive the condition required to achieve consensus in an asynchronous network with crash failures.
+3. Prove that Raft ensures state machine safety across leader elections.
+4(a). Find the quorum size for a cluster of 5 nodes.
+4(b). Compute the minimum nodes needed to tolerate 2 Byzantine failures.
+`;
+
+  const parsedComplex = parseDocumentAndQuestions(complexExam, 1);
+  assert(
+    !parsedComplex.questions.some(q => q.question.toLowerCase().includes('jane doe') || q.question.toLowerCase().includes('roll no')),
+    'Student personal info (Name, Roll No, Date) is strictly excluded'
+  );
+  assert(
+    !parsedComplex.questions.some(q => q.question.toLowerCase().includes('chapter 4: consensus')),
+    'Chapter heading is excluded from questions'
+  );
+  assert(
+    parsedComplex.questions.length === 5,
+    `Identified all 5 academic questions including Derive, Prove, Find, and Compute (found ${parsedComplex.questions.length})`
+  );
+  assert(
+    parsedComplex.questions[1].question.startsWith('Derive'),
+    'Identified "Derive..." question without question mark'
+  );
+  assert(
+    parsedComplex.questions[2].question.startsWith('Prove'),
+    'Identified "Prove..." question without question mark'
+  );
+
+  // 11. PDF Generation Verification
   console.log('\n--- MODULE 6: PDF Generation Engine Verification ---');
   const doc = await PDFDocument.create();
   const fontBold = await doc.embedFont(StandardFonts.HelveticaBold);
-  const fontRegular = await doc.embedFont(StandardFonts.Helvetica);
   const page = doc.addPage([595.28, 841.89]);
-  page.drawText('AI PDF Question Answering System - Detailed PDF Test', {
+  page.drawText('AI PDF Question Answering System - Strict Extraction Test', {
     x: 48,
     y: 800,
     size: 14,

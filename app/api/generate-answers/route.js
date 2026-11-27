@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { generateAnswersBatch } from '@/lib/gemini';
+import { validateAcademicQuestion, isMetadataHeader, isInstructionLine, isSectionHeading } from '@/lib/questionParser';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,13 +24,53 @@ export async function POST(req) {
       );
     }
 
+    // Filter and sanitize questions: reject headings, metadata, instructions, or raw non-question text
+    const validatedQuestions = [];
+    const seenSignatures = new Set();
+
+    for (let i = 0; i < questions.length; i++) {
+      const item = questions[i];
+      const qText = typeof item === 'string' ? item.trim() : (item.question || item.text || '').trim();
+      const qNum = typeof item === 'string' ? String(i + 1) : String(item.question_number || item.questionNumber || i + 1);
+      const qCategory = typeof item === 'object' ? item.category : undefined;
+
+      // Skip empty or invalid
+      if (!qText || qText.length < 5) continue;
+
+      // Reject non-questions (metadata, instructions, standalone headings)
+      if (isMetadataHeader(qText) || isInstructionLine(qText) || isSectionHeading(qText)) {
+        console.warn(`Filtering non-question item from answer generation: "${qText.slice(0, 50)}..."`);
+        continue;
+      }
+
+      // Deduplication: prevent duplicate questions or duplicate header repeats
+      const sig = qText.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 70);
+      if (seenSignatures.has(sig)) {
+        continue;
+      }
+      seenSignatures.add(sig);
+
+      validatedQuestions.push({
+        question_number: qNum,
+        question: qText,
+        category: qCategory,
+      });
+    }
+
+    if (validatedQuestions.length === 0) {
+      return NextResponse.json(
+        { error: 'No valid academic questions found to answer. Please review the extracted questions list.' },
+        { status: 400 }
+      );
+    }
+
     // Process questions in manageable batches of 5
     const BATCH_SIZE = 5;
     const allResults = [];
     let modelUsedOverall = 'gemini-3.5-flash';
 
-    for (let i = 0; i < questions.length; i += BATCH_SIZE) {
-      const chunk = questions.slice(i, i + BATCH_SIZE);
+    for (let i = 0; i < validatedQuestions.length; i += BATCH_SIZE) {
+      const chunk = validatedQuestions.slice(i, i + BATCH_SIZE);
       try {
         const { answers: chunkAnswers, modelUsed } = await generateAnswersBatch(
           chunk,
@@ -39,18 +80,20 @@ export async function POST(req) {
         );
         modelUsedOverall = modelUsed || modelUsedOverall;
 
-        chunk.forEach((q, chunkIdx) => {
+        chunk.forEach((item, chunkIdx) => {
           const overallIndex = i + chunkIdx;
           const found = chunkAnswers[chunkIdx] || chunkAnswers.find(
-            (a) => a.question && q.toLowerCase().includes(a.question.toLowerCase().slice(0, 20))
+            (a) =>
+              (a.question_number && a.question_number === item.question_number) ||
+              (a.question && item.question.toLowerCase().includes(a.question.toLowerCase().slice(0, 20)))
           );
 
           if (found) {
             allResults.push({
               id: overallIndex + 1,
-              question_number: found.question_number || String(overallIndex + 1),
-              question: found.question || q,
-              category: found.category || 'descriptive',
+              question_number: found.question_number || item.question_number,
+              question: found.question || item.question,
+              category: found.category || item.category || 'descriptive',
               answer: found.answer,
               answer_type: found.answer_type || length,
               modelUsed,
@@ -61,9 +104,9 @@ export async function POST(req) {
           } else {
             allResults.push({
               id: overallIndex + 1,
-              question_number: String(overallIndex + 1),
-              question: q,
-              category: 'descriptive',
+              question_number: item.question_number,
+              question: item.question,
+              category: item.category || 'descriptive',
               answer: 'Unable to extract structured answer for this item.',
               answer_type: length,
               modelUsed,
@@ -81,13 +124,13 @@ export async function POST(req) {
           );
         }
 
-        chunk.forEach((q, chunkIdx) => {
+        chunk.forEach((item, chunkIdx) => {
           const overallIndex = i + chunkIdx;
           allResults.push({
             id: overallIndex + 1,
-            question_number: String(overallIndex + 1),
-            question: q,
-            category: 'descriptive',
+            question_number: item.question_number,
+            question: item.question,
+            category: item.category || 'descriptive',
             answer: `Failed to generate answer: ${chunkErr.message || 'Unknown error occurred'}`,
             answer_type: length,
             status: 'error',

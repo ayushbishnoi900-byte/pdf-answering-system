@@ -22,11 +22,15 @@ import {
   Layers,
   Eye,
   EyeOff,
+  Award,
+  Calendar,
+  FileCheck2,
 } from 'lucide-react';
 import PdfViewer from './PdfViewer';
 
 const ACADEMIC_SUBJECTS = [
   'Computer Science & AI',
+  'Software Engineering',
   'Mathematics & Statistics',
   'Physics & Engineering',
   'Electrical & Electronics',
@@ -41,7 +45,9 @@ export default function QuestionsReview({
   setQuestions,
   documentTitle,
   setDocumentTitle,
+  documentMetadata = null,
   headings = [],
+  instructions = [],
   validation = null,
   answerLength,
   setAnswerLength,
@@ -76,6 +82,7 @@ export default function QuestionsReview({
       question_number: String(nextId),
       question: newQuestionText.trim(),
       source_page: parseInt(newQuestionPage, 10) || 1,
+      category: 'descriptive',
     };
 
     setQuestions([...questions, newQ]);
@@ -162,7 +169,7 @@ export default function QuestionsReview({
 
       {/* Main Split Layout: Left PDF Viewer | Right Review Panel */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left Side: Built-in PDF Viewer (Desktop split or Mobile viewer tab) */}
+        {/* Left Side: Built-in PDF Viewer */}
         {file && (
           <div
             className={`${
@@ -204,22 +211,22 @@ export default function QuestionsReview({
             mobileTab === 'review' ? 'block' : 'hidden lg:block'
           } space-y-5 transition-all`}
         >
-          {/* Header Card: Document Title, Validation & Settings */}
+          {/* Header Card: Document Information, Validation & Settings */}
           <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-7 border border-slate-100 dark:border-slate-800 shadow-sm space-y-5">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
               <div className="flex items-center space-x-3.5">
                 <span className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-sky-50 to-purpleBrand-100 dark:from-slate-800 dark:to-purpleBrand-950/80 border border-purpleBrand-200 dark:border-purpleBrand-800 text-purpleBrand-600 dark:text-purpleBrand-400 flex items-center justify-center font-bold shadow-xs">
-                  <ListOrdered className="w-5 h-5" />
+                  <FileCheck2 className="w-5 h-5" />
                 </span>
                 <div>
                   <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white flex items-center space-x-2">
-                    <span>Review Extracted Content</span>
+                    <span>Review &amp; Confirm Extraction</span>
                     <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-purpleBrand-50 dark:bg-purpleBrand-950/60 text-purpleBrand-700 dark:text-purpleBrand-300 border border-purpleBrand-200 dark:border-purpleBrand-800">
-                      {questions.length} Questions
+                      {questions.length} Valid Questions
                     </span>
                   </h3>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                    Verify headings and question numbering before sending to Google Gemini.
+                    Metadata and headings have been separated. Verify questions before generating solutions.
                   </p>
                 </div>
               </div>
@@ -236,29 +243,71 @@ export default function QuestionsReview({
               )}
             </div>
 
-            {/* Document Title Banner */}
-            <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 flex items-center space-x-2.5">
-              <Bookmark className="w-4 h-4 text-purpleBrand-500 flex-shrink-0" />
-              <div className="flex-1 min-w-0">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
-                  Document Title
+            {/* DOCUMENT INFORMATION (Separated from Questions) */}
+            <div className="bg-slate-50 dark:bg-slate-950/60 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-3">
+              <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-slate-800 pb-2">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center space-x-1.5">
+                  <Bookmark className="w-3.5 h-3.5 text-purpleBrand-500" />
+                  <span>Document Information</span>
                 </span>
-                <input
-                  type="text"
-                  value={documentTitle || ''}
-                  onChange={(e) => setDocumentTitle?.(e.target.value)}
-                  placeholder="Enter Document / Exam Title..."
-                  className="w-full text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 bg-transparent border-none focus:outline-none p-0 truncate"
-                />
+                <span className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800">
+                  Non-Question Metadata
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+                {/* Document Title */}
+                <div className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
+                    Title
+                  </span>
+                  <input
+                    type="text"
+                    value={documentTitle || ''}
+                    onChange={(e) => setDocumentTitle?.(e.target.value)}
+                    placeholder="Document Title"
+                    className="w-full font-bold text-slate-800 dark:text-slate-100 bg-transparent border-none focus:outline-none p-0 text-xs truncate"
+                  />
+                </div>
+
+                {/* Subject */}
+                <div className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
+                    Subject
+                  </span>
+                  <span className="font-bold text-slate-800 dark:text-slate-100 truncate block">
+                    {documentMetadata?.subject || subject || 'General Academic'}
+                  </span>
+                </div>
+
+                {/* Assignment / Exam Info */}
+                <div className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
+                    Assignment / Exam
+                  </span>
+                  <span className="font-bold text-slate-800 dark:text-slate-100 truncate block">
+                    {documentMetadata?.assignmentInfo || 'Standard Exam Paper'}
+                  </span>
+                </div>
+
+                {/* Total Marks */}
+                <div className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
+                    Total Marks
+                  </span>
+                  <span className="font-bold text-purpleBrand-600 dark:text-purpleBrand-400 block">
+                    {documentMetadata?.totalMarks ? `${documentMetadata.totalMarks} Marks` : 'Not Specified'}
+                  </span>
+                </div>
               </div>
             </div>
 
-            {/* Detected Headings / Structure Outline */}
+            {/* Detected Headings & Sections */}
             {headings && headings.length > 0 && (
               <div className="space-y-1.5">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center space-x-1">
                   <Layers className="w-3 h-3 text-sky-500" />
-                  <span>Detected Headings &amp; Sections:</span>
+                  <span>Document Headings &amp; Sections (Ignored in QA):</span>
                 </span>
                 <div className="flex flex-wrap gap-1.5">
                   {headings.slice(0, 6).map((h, hIdx) => (
@@ -278,6 +327,17 @@ export default function QuestionsReview({
                       +{headings.length - 6} more
                     </span>
                   )}
+                </div>
+              </div>
+            )}
+
+            {/* General Instructions notice if detected */}
+            {instructions && instructions.length > 0 && (
+              <div className="p-2.5 rounded-xl bg-sky-50/60 dark:bg-sky-950/30 border border-sky-100 dark:border-sky-800 text-xs text-sky-900 dark:text-sky-300 flex items-start space-x-2">
+                <FileText className="w-3.5 h-3.5 text-sky-500 flex-shrink-0 mt-0.5" />
+                <div className="leading-relaxed">
+                  <span className="font-bold">Paper Instructions: </span>
+                  <span>{instructions[0]}</span>
                 </div>
               </div>
             )}
@@ -336,7 +396,7 @@ export default function QuestionsReview({
                       type="text"
                       value={subject}
                       onChange={(e) => setSubject(e.target.value)}
-                      placeholder="e.g. Organic Chemistry"
+                      placeholder="e.g. Software Engineering"
                       className="flex-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 border border-purpleBrand-300 text-slate-800 dark:text-slate-100 focus:outline-none"
                     />
                     <button
@@ -394,7 +454,7 @@ export default function QuestionsReview({
                 Confirm Questions &amp; Generate Answers
               </h4>
               <p className="text-xs text-sky-100 mt-0.5">
-                AI will solve {questions.length} questions in {answerLength.toUpperCase()} mode with LaTeX math and tables.
+                AI will solve {questions.length} questions in {answerLength.toUpperCase()} mode with LaTeX math and comparison tables.
               </p>
             </div>
 
@@ -419,8 +479,18 @@ export default function QuestionsReview({
             </div>
           </div>
 
-          {/* Extracted Questions List with Page Badges & Inline Editing */}
+          {/* DETECTED QUESTIONS LIST */}
           <div className="space-y-3">
+            <div className="flex items-center justify-between px-1">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center space-x-1.5">
+                <ListOrdered className="w-3.5 h-3.5 text-purpleBrand-500" />
+                <span>Detected Questions ({questions.length})</span>
+              </span>
+              <span className="text-[11px] text-slate-400">
+                Only these questions receive AI answers
+              </span>
+            </div>
+
             {questions.map((item, idx) => {
               const qText = typeof item === 'string' ? item : item.question;
               const qNum = typeof item === 'string' ? String(idx + 1) : item.question_number || String(idx + 1);
@@ -483,6 +553,11 @@ export default function QuestionsReview({
                               <FileText className="w-2.5 h-2.5" />
                               <span>Page {sourcePage}</span>
                             </button>
+                            {item.category && (
+                              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-purpleBrand-50 dark:bg-purpleBrand-950/50 text-purpleBrand-600 dark:text-purpleBrand-300 border border-purpleBrand-200/60 dark:border-purpleBrand-800">
+                                {item.category}
+                              </span>
+                            )}
                           </div>
                           <p className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 leading-relaxed">
                             {qText}
