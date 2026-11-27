@@ -1,19 +1,28 @@
 'use client';
 
-import React, { useState } from 'react';
-import { Key, Check, AlertCircle, ExternalLink, X, ShieldCheck, Loader2 } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Key, Check, AlertCircle, ExternalLink, X, ShieldCheck, Loader2, Cloud } from 'lucide-react';
 
 export default function ApiKeyModal({ isOpen, onClose, apiKey, onSaveKey }) {
   const [keyInput, setKeyInput] = useState(apiKey || '');
   const [isVerifying, setIsVerifying] = useState(false);
   const [statusMessage, setStatusMessage] = useState(null);
 
+  // Sync input when modal opens or saved apiKey changes
+  useEffect(() => {
+    if (isOpen) {
+      setKeyInput(apiKey || '');
+      setStatusMessage(null);
+    }
+  }, [isOpen, apiKey]);
+
   if (!isOpen) return null;
 
   const handleTestAndSave = async () => {
-    if (!keyInput.trim()) {
+    const trimmed = keyInput.trim();
+    if (!trimmed) {
       onSaveKey('');
-      setStatusMessage({ type: 'info', text: 'API key cleared. System will use server .env.local if configured.' });
+      setStatusMessage({ type: 'info', text: 'API key cleared. System will use server environment key if configured.' });
       return;
     }
 
@@ -24,28 +33,30 @@ export default function ApiKeyModal({ isOpen, onClose, apiKey, onSaveKey }) {
       const res = await fetch('/api/verify-key', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ apiKey: keyInput.trim() }),
+        body: JSON.stringify({ apiKey: trimmed }),
       });
       const data = await res.json();
 
       if (res.ok && data.valid) {
-        setStatusMessage({ type: 'success', text: 'API Key verified successfully with Google Gemini!' });
-        onSaveKey(keyInput.trim());
+        setStatusMessage({ type: 'success', text: 'API Key verified and saved in browser storage!' });
+        onSaveKey(trimmed);
         setTimeout(() => {
           onClose();
         }, 1200);
       } else {
+        // Save anyway so the user doesn't lose it, but show warning
+        onSaveKey(trimmed);
         setStatusMessage({
           type: 'error',
-          text: data.message || 'Verification failed. Please check the key.',
+          text: data.message || 'Key saved locally, but verification returned an error. Check quota or model access.',
         });
       }
     } catch (err) {
+      onSaveKey(trimmed);
       setStatusMessage({
-        type: 'error',
-        text: 'Network error verifying key. Saved locally nonetheless.',
+        type: 'info',
+        text: 'Saved to browser storage (network verification skipped).',
       });
-      onSaveKey(keyInput.trim());
     } finally {
       setIsVerifying(false);
     }
@@ -74,11 +85,11 @@ export default function ApiKeyModal({ isOpen, onClose, apiKey, onSaveKey }) {
         </div>
 
         {/* Instructions */}
-        <div className="bg-sky-50/70 border border-sky-100 rounded-xl p-3.5 mb-5 text-xs text-slate-600 space-y-2">
+        <div className="bg-sky-50/70 border border-sky-100 rounded-xl p-3.5 mb-4 text-xs text-slate-600 space-y-2">
           <div className="flex items-start space-x-2">
             <ShieldCheck className="w-4 h-4 text-brand-600 flex-shrink-0 mt-0.5" />
             <span>
-              Your API key is only used to communicate directly with Google Gemini. It is never logged or shared.
+              Your API key is stored safely in your browser's private storage (localStorage) and never logged or shared.
             </span>
           </div>
           <div className="flex items-center space-x-1 pt-1 border-t border-sky-200/50">
@@ -91,6 +102,17 @@ export default function ApiKeyModal({ isOpen, onClose, apiKey, onSaveKey }) {
             >
               Get one from Google AI Studio <ExternalLink className="w-3 h-3 ml-1" />
             </a>
+          </div>
+        </div>
+
+        {/* Tip: Permanent Connection on Vercel */}
+        <div className="bg-purpleBrand-50/50 border border-purpleBrand-100 rounded-xl p-3 mb-4 text-xs text-purpleBrand-900 flex items-start space-x-2">
+          <Cloud className="w-4 h-4 text-purpleBrand-600 flex-shrink-0 mt-0.5" />
+          <div className="leading-relaxed">
+            <span className="font-bold">Want it connected permanently for all visitors?</span>
+            <p className="text-[11px] text-purpleBrand-800/90 mt-0.5">
+              Add <code className="bg-white/80 px-1 py-0.2 rounded border border-purpleBrand-200 font-mono text-[10px]">GEMINI_API_KEY</code> in your <strong>Vercel Project Settings → Environment Variables</strong>. Once added, nobody will ever have to connect a key manually!
+            </p>
           </div>
         </div>
 
