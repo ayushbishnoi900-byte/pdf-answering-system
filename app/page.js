@@ -218,7 +218,7 @@ export default function Home() {
     });
   };
 
-  // Generate Answers using Google Gemini
+  // Generate Answers using Google Gemini with resilient batching & progress
   const handleGenerateAnswers = async () => {
     if (!questions || questions.length === 0) {
       setToast({ type: 'error', message: 'No questions to answer.' });
@@ -226,42 +226,86 @@ export default function Home() {
     }
 
     setIsGenerating(true);
-    setProgressStatus(`Generating educational answers with Google Gemini (${questions.length} questions, ${subject}, ${answerLength} depth)...`);
+    setProgressStatus(`Connecting to Google Gemini (${questions.length} questions, ${subject}, ${answerLength} depth)...`);
 
     try {
-      const res = await fetch('/api/generate-answers', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          questions: questions,
-          length: answerLength,
-          apiKey: apiKey || undefined,
-          subject,
-        }),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        if (data.requiresApiKey) {
-          setIsApiKeyModalOpen(true);
-        }
-        throw new Error(data.error || 'Failed to generate answers.');
+      // Chunk questions in client-side batches of at most 5 to guarantee zero timeouts on Vercel
+      const CHUNK_SIZE = 5;
+      const chunks = [];
+      for (let i = 0; i < questions.length; i += CHUNK_SIZE) {
+        chunks.push(questions.slice(i, i + CHUNK_SIZE));
       }
 
-      setAnswers(data.answers || []);
+      let aggregatedAnswers = [];
+
+      for (let cIdx = 0; cIdx < chunks.length; cIdx++) {
+        const currentChunk = chunks[cIdx];
+        const startQ = cIdx * CHUNK_SIZE + 1;
+        const endQ = Math.min((cIdx + 1) * CHUNK_SIZE, questions.length);
+
+        if (chunks.length > 1) {
+          setProgressStatus(`Generating answers: questions ${startQ} to ${endQ} of ${questions.length}...`);
+        } else {
+          setProgressStatus(`Generating answers with Google Gemini (${questions.length} questions)...`);
+        }
+
+        const res = await fetch('/api/generate-answers', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            questions: currentChunk,
+            length: answerLength,
+            apiKey: apiKey || undefined,
+            subject,
+          }),
+        });
+
+        const resText = await res.text();
+        let data;
+        try {
+          data = JSON.parse(resText);
+        } catch (parseErr) {
+          if (res.status === 504 || res.status === 408) {
+            throw new Error('Server request timed out. Please try again or use Medium answer depth.');
+          }
+          throw new Error(`Server returned error (${res.status}): ${resText.slice(0, 100) || res.statusText}`);
+        }
+
+        if (!res.ok) {
+          if (data.requiresApiKey) {
+            setIsApiKeyModalOpen(true);
+          }
+          throw new Error(data.error || 'Failed to generate answers.');
+        }
+
+        const chunkAnswers = data.answers || [];
+        aggregatedAnswers = aggregatedAnswers.concat(chunkAnswers);
+      }
+
+      // Re-index answers to maintain continuous IDs
+      const finalAnswers = aggregatedAnswers.map((ans, idx) => ({
+        ...ans,
+        id: idx + 1,
+      }));
+
+      setAnswers(finalAnswers);
       setStep(3);
 
       setToast({
         type: 'success',
-        message: `Generated answers for ${data.answers.length} question${data.answers.length === 1 ? '' : 's'}!`,
+        message: `Generated answers for ${finalAnswers.length} question${finalAnswers.length === 1 ? '' : 's'}!`,
       });
     } catch (err) {
       console.error(err);
+      const isFailedToFetch = err.name === 'TypeError' && /failed to fetch/i.test(err.message);
+      const friendlyMsg = isFailedToFetch
+        ? 'Connection error while communicating with the server. Please verify your internet connection or Gemini API key, then try again.'
+        : (err.message || 'Error generating answers with Gemini.');
+
       setToast({
         type: 'error',
-        message: err.message || 'Error generating answers with Gemini.',
-        duration: 5000,
+        message: friendlyMsg,
+        duration: 6000,
       });
     } finally {
       setIsGenerating(false);

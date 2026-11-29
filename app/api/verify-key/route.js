@@ -3,6 +3,7 @@ import { GoogleGenerativeAI } from '@google/generative-ai';
 import { MODEL_CANDIDATES, getAvailableGeminiModels } from '@/lib/gemini';
 
 export const dynamic = 'force-dynamic';
+export const maxDuration = 60;
 
 export async function POST(req) {
   try {

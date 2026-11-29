@@ -3,6 +3,7 @@ import { generateAnswersBatch } from '@/lib/gemini';
 import { validateAcademicQuestion, isMetadataHeader, isInstructionLine, isSectionHeading } from '@/lib/questionParser';
 
 export const dynamic = 'force-dynamic';
+export const maxDuration = 60; // Allow full 60 seconds on Vercel Serverless
 
 export async function POST(req) {
   try {
@@ -64,13 +65,18 @@ export async function POST(req) {
       );
     }
 
-    // Process questions in manageable batches of 5
+    // Process questions in parallel chunks of at most 5 questions to minimize latency
     const BATCH_SIZE = 5;
-    const allResults = [];
-    let modelUsedOverall = 'gemini-2.0-flash';
-
+    const batchChunks = [];
     for (let i = 0; i < validatedQuestions.length; i += BATCH_SIZE) {
-      const chunk = validatedQuestions.slice(i, i + BATCH_SIZE);
+      batchChunks.push({
+        startIndex: i,
+        chunk: validatedQuestions.slice(i, i + BATCH_SIZE),
+      });
+    }
+
+    // Execute batch chunks concurrently with Promise.all
+    const batchPromises = batchChunks.map(async ({ startIndex, chunk }) => {
       try {
         const { answers: chunkAnswers, modelUsed } = await generateAnswersBatch(
           chunk,
@@ -78,11 +84,25 @@ export async function POST(req) {
           effectiveKey,
           subject
         );
-        modelUsedOverall = modelUsed || modelUsedOverall;
+        return { startIndex, chunk, chunkAnswers, modelUsed, success: true };
+      } catch (chunkErr) {
+        console.error(`Batch [${startIndex}..${startIndex + chunk.length}] generation error:`, chunkErr);
+        return { startIndex, chunk, error: chunkErr, success: false };
+      }
+    });
 
-        chunk.forEach((item, chunkIdx) => {
-          const overallIndex = i + chunkIdx;
-          const found = chunkAnswers[chunkIdx] || chunkAnswers.find(
+    const batchResults = await Promise.all(batchPromises);
+
+    const allResults = [];
+    let modelUsedOverall = 'gemini-2.0-flash';
+
+    for (const res of batchResults) {
+      if (res.modelUsed) modelUsedOverall = res.modelUsed;
+
+      if (res.success && Array.isArray(res.chunkAnswers)) {
+        res.chunk.forEach((item, chunkIdx) => {
+          const overallIndex = res.startIndex + chunkIdx;
+          const found = res.chunkAnswers[chunkIdx] || res.chunkAnswers.find(
             (a) =>
               (a.question_number && a.question_number === item.question_number) ||
               (a.question && item.question.toLowerCase().includes(a.question.toLowerCase().slice(0, 20)))
@@ -96,7 +116,7 @@ export async function POST(req) {
               category: found.category || item.category || 'descriptive',
               answer: found.answer,
               answer_type: found.answer_type || length,
-              modelUsed,
+              modelUsed: res.modelUsed,
               verified: found.verified ?? true,
               verificationDetails: found.verificationDetails,
               status: 'success',
@@ -109,36 +129,31 @@ export async function POST(req) {
               category: item.category || 'descriptive',
               answer: 'Unable to extract structured answer for this item.',
               answer_type: length,
-              modelUsed,
+              modelUsed: res.modelUsed,
               verified: false,
               status: 'error',
             });
           }
         });
-      } catch (chunkErr) {
-        console.error(`Batch [${i}..${i + chunk.length}] generation error:`, chunkErr);
-        if (/rate limit|quota|429/i.test(chunkErr.message)) {
-          return NextResponse.json(
-            { error: chunkErr.message, isRateLimit: true },
-            { status: 429 }
-          );
-        }
-
-        chunk.forEach((item, chunkIdx) => {
-          const overallIndex = i + chunkIdx;
+      } else {
+        res.chunk.forEach((item, chunkIdx) => {
+          const overallIndex = res.startIndex + chunkIdx;
           allResults.push({
             id: overallIndex + 1,
             question_number: item.question_number,
             question: item.question,
             category: item.category || 'descriptive',
-            answer: `Failed to generate answer: ${chunkErr.message || 'Unknown error occurred'}`,
+            answer: `Failed to generate answer: ${res.error?.message || 'Unknown error occurred'}`,
             answer_type: length,
             status: 'error',
-            error: chunkErr.message,
+            error: res.error?.message,
           });
         });
       }
     }
+
+    // Sort to guarantee questions maintain their original order 1..N
+    allResults.sort((a, b) => a.id - b.id);
 
     return NextResponse.json({
       answers: allResults,

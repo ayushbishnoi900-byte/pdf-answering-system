@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { reconstructPageTextFromCoordinates } from '@/lib/pdfExtractor';
 
 export const dynamic = 'force-dynamic';
+export const maxDuration = 60;
 
 const OCR_NOT_SUPPORTED_MESSAGE =
   'This PDF appears to be a scanned image or contains no selectable digital text. OCR (Optical Character Recognition) is not supported in this version. Please upload a PDF with selectable digital text or use the sample question sets.';

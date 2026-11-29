@@ -4,6 +4,7 @@ import { MODEL_CANDIDATES, getAvailableGeminiModels } from '@/lib/gemini';
 import { cleanDocumentText } from '@/lib/ragEngine';
 
 export const dynamic = 'force-dynamic';
+export const maxDuration = 60;
 
 /**
  * SolveSphere Notes-Based RAG Chat API

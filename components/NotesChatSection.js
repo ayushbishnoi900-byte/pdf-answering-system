@@ -239,7 +239,17 @@ export default function NotesChatSection({
         }),
       });
 
-      const data = await res.json();
+      const resText = await res.text();
+      let data;
+      try {
+        data = JSON.parse(resText);
+      } catch (parseErr) {
+        throw new Error(
+          res.status === 504 || res.status === 408
+            ? 'Tutor response timed out. Please try asking a more specific question.'
+            : `Server returned error (${res.status}): ${resText.slice(0, 100) || res.statusText}`
+        );
+      }
 
       if (!res.ok) {
         if (data.requiresApiKey) {
